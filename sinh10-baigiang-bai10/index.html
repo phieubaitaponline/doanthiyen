@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sinh học 10 – Bài 10. Trao đổi chất qua màng tế bào</title><style>@font-face{font-family:"Baloo 2";font-weight:700;src:url("font/baloo-2-vietnamese-700-normal.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:"Baloo 2";font-weight:700;src:url("font/baloo-2-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}@font-face{font-family:"Baloo 2";font-weight:800;src:url("font/baloo-2-vietnamese-800-normal.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:"Baloo 2";font-weight:800;src:url("font/baloo-2-latin-800-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2a4f6e;overflow:hidden;font-family:"Baloo 2","Nunito",system-ui,sans-serif;color:#2b3a55;user-select:none;-webkit-user-select:none}
+#fit{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#bfe3f3}
+#stage,#bg,#fx{position:absolute;inset:0}
+#bg{background-size:cover;background-position:center;transition:opacity .5s}
+#fx{pointer-events:none;z-index:60}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:5px solid #ffb400;outline-offset:3px}
+img{pointer-events:none;-webkit-user-drag:none}
+.abs{position:absolute}
+.hud{position:absolute;z-index:50;height:64px;min-width:64px;border-radius:32px;background:#fff;box-shadow:0 5px 0 rgba(32,60,90,.22);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:28px;transition:transform .15s}
+button.hud:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(32,60,90,.22)}
+.hud svg{width:34px;height:34px;display:block}
+#bMenu{left:20px;top:18px}#bMap{left:98px;top:18px}#bSay{left:176px;top:18px}#bCap{left:254px;top:18px;font-size:22px}
+#bCap.on{background:#2f7fc4;color:#fff}
+#star{right:20px;top:18px;padding:0 24px 0 18px;pointer-events:none}
+#bPrev{left:20px;bottom:20px;width:76px;height:76px;border-radius:38px}
+#bNext{right:20px;bottom:20px;height:84px;padding:0 30px 0 36px;border-radius:42px;background:#ff7a2f;color:#fff;font-size:34px;box-shadow:0 7px 0 #c9541a;opacity:.0;pointer-events:none;transition:opacity .3s}
+#bNext.on{opacity:1;pointer-events:auto;animation:pulse 1.3s infinite}
+#bNext svg{width:38px;height:38px}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#title{position:absolute;z-index:40;left:50%;top:18px;transform:translateX(-50%);height:64px;padding:0 34px;border-radius:32px;background:var(--c,#2f7fc4);color:var(--ct,#fff);font-weight:800;font-size:34px;line-height:66px;white-space:nowrap;box-shadow:0 5px 0 rgba(32,60,90,.22)}
+#title:empty{display:none}
+#cap{position:absolute;z-index:45;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:920px;pointer-events:none;padding:8px 28px;border-radius:26px;background:rgba(24,42,66,.88);color:#fff;font-weight:700;font-size:25px;line-height:1.3;text-align:center;display:none}
+#cap.on{display:block}
+.card{position:absolute;background:#fff;border-radius:36px;box-shadow:0 10px 0 rgba(32,60,90,.16);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card>span.lb{font-weight:800;font-size:36px;line-height:1.15;color:var(--c2,var(--c));text-align:center}
+.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.rise{animation:rise .7s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes rise{0%{transform:translateY(120px);opacity:0}100%{transform:none;opacity:1}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.hop{animation:hop .7s ease-in-out 2}
+@keyframes hop{40%{transform:translateY(-34px) scale(1.04)}}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+.hid{opacity:0;pointer-events:none}
+.fade{transition:all .7s cubic-bezier(.3,1.2,.4,1)}
+/* bìa */
+.cover h1{position:absolute;left:0;right:0;top:78px;margin:0;text-align:center;font-weight:800;font-size:112px;line-height:1.05;color:#fff;text-shadow:0 6px 0 #2f6fa8,0 12px 22px rgba(20,60,100,.35)}
+.cover p{position:absolute;left:0;right:0;top:14px;margin:0;text-align:center;font-weight:800;font-size:36px;color:#1f5a8c}
+.big{height:104px;padding:0 60px;border-radius:52px;background:#ff7a2f;color:#fff;font-weight:800;font-size:50px;box-shadow:0 9px 0 #c9541a}
+.big:active{transform:translateY(6px);box-shadow:0 3px 0 #c9541a}
+/* bản đồ */
+.stn{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.stn i{position:absolute;inset:20px;border-radius:50%;background:#fff;border:8px solid var(--c);box-shadow:0 7px 0 rgba(20,50,30,.3)}
+.stn img{position:relative;height:72px}
+.stn b{position:absolute;right:8px;top:6px;width:46px;height:46px}
+.stn.cur i{animation:glow 1.1s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 18px rgba(255,214,64,.75),0 7px 0 rgba(20,50,30,.3);transform:scale(1.08)}}
+/* tìm nhóm */
+.grp{position:absolute;width:400px;height:236px;border-radius:32px;background:#fff;box-shadow:0 8px 0 rgba(32,60,90,.18);border:8px solid #fff;transition:border-color .2s}
+.grp.ok{border-color:#35b34a;background:#f3fff4}
+.grp .it{position:absolute;transform:translate(-50%,-50%)}
+.grp .it img{display:block}
+.num{position:absolute;left:-12px;top:-14px;width:46px;height:46px;border-radius:23px;background:#35b34a;color:#fff;font-weight:800;font-size:30px;line-height:48px;text-align:center}
+.tick{position:absolute;right:-22px;top:-22px;width:66px;height:66px}
+/* chọn số / tay */
+.pick{position:absolute;border-radius:34px;background:#fff;box-shadow:0 9px 0 rgba(32,60,90,.2);display:flex;align-items:center;justify-content:center;border:7px solid #fff}
+.pick:active{transform:translateY(5px)}
+.pick.ok{border-color:#35b34a;background:#f0fff2}.pick.sel{border-color:#ffb400;background:#fff8e2}
+.pick.off{opacity:.35;pointer-events:none}
+.dots{position:absolute;display:flex;gap:12px}
+.dots i{width:22px;height:22px;border-radius:11px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 4px rgba(43,58,85,.25)}
+.dots i.on{background:#35b34a;box-shadow:none}
+.cho i{width:26px;height:26px;border-radius:13px;background:#fff;animation:cho .3s both}.cho i:nth-child(1){animation-delay:.7s}.cho i:nth-child(2){animation-delay:1.7s}.cho i:nth-child(3){animation-delay:2.7s}
+@keyframes cho{to{background:#FFB400;transform:scale(1.25)}}
+/* viết */
+.tool{position:absolute;height:66px;padding:0 28px;border-radius:33px;background:#fff;font-weight:800;font-size:28px;box-shadow:0 6px 0 rgba(32,60,90,.2);display:flex;align-items:center;gap:10px}
+.tool:active{transform:translateY(4px)}
+.fact{display:flex;align-items:center;gap:16px;font-weight:800;font-size:38px;color:#2b3a55}
+.fact b{color:var(--c2,var(--c));font-size:50px}
+/* menu */
+#menu{position:absolute;inset:0;z-index:80;background:rgba(20,40,64,.72);display:none;align-items:center;justify-content:center}
+#menu.on{display:flex}
+#menu .box{width:1120px;max-height:650px;overflow:auto;background:#fff;border-radius:36px;padding:26px 34px 30px}
+#menu h2{margin:0 0 12px;font-size:38px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+#menu .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px}
+#menu .g button{height:50px;border-radius:18px;background:#eef5fb;font-weight:700;font-size:24px;text-align:left;padding:0 18px}
+#menu .g button.now{background:#2f7fc4;color:#fff}
+@media (prefers-reduced-motion:reduce){.bob,#bNext.on,.stn.cur i{animation:none}}
+html,body{position:fixed;inset:0;width:100%;background:#0d3242;color:#16344a}
+#fit{left:0;top:0;background:#d6f0ec}
+#xoay{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#ffb400;color:#3a2a00;font-weight:800;font-size:16px;padding:10px 18px;border-radius:22px;white-space:nowrap}#xoay.on{display:block}
+#title{font-size:30px;padding:0 30px}
+#cap{max-width:900px;font-size:24px;bottom:18px;background:rgba(13,42,58,.9)}
+#menu .g button{height:46px;font-size:20px;border-left:10px solid;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#menu .g{gap:8px 12px}#menu .box{width:1180px;padding:20px 28px 24px}
+.sv{position:absolute;inset:0;width:1280px;height:720px;overflow:visible}
+.sv text{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800}
+.lab{position:absolute;transform:translate(-50%,-50%);padding:5px 20px;border-radius:22px;background:#fff;font-weight:800;font-size:25px;line-height:1.3;white-space:nowrap;box-shadow:0 4px 0 rgba(22,52,74,.16);color:#16344a;transition:opacity .4s;text-align:center}
+.lab.m{background:var(--lc);color:#fff}
+button.lab{cursor:pointer;box-shadow:0 5px 0 rgba(22,52,74,.3);border:3px solid transparent}button.lab:active{translate:0 3px}
+.lab.an,.an{opacity:0;pointer-events:none}
+.hien{animation:hien .5s ease backwards}@keyframes hien{from{opacity:0;scale:.9}to{opacity:1;scale:1}}
+.nho{position:absolute;background:#fff;border-left:14px solid var(--c);border-radius:20px;padding:14px 28px;font-size:29px;font-weight:700;line-height:1.35;box-shadow:0 6px 0 rgba(22,52,74,.14)}.nho b{color:var(--c2);font-weight:800}
+.bang{position:absolute;background:rgba(255,255,255,.93);border-radius:28px;box-shadow:0 6px 0 rgba(22,52,74,.12)}
+.hoi{position:absolute;left:110px;right:110px;top:98px;font-weight:800;font-size:33px;line-height:1.3;text-align:center}
+.pa{position:absolute;border-radius:22px;background:#fff;border:5px solid #fff;box-shadow:0 6px 0 rgba(22,52,74,.18);font-weight:700;font-size:27px;line-height:1.25;text-align:left;padding:10px 22px 10px 78px;transition:background .2s,border-color .2s}
+.pa>i{position:absolute;left:16px;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-weight:800;text-align:center;line-height:48px}
+.pa.ok,.the.ok{border-color:#2a9355;background:#e9fbef}.pa.sai,.the.sai{border-color:#d5433b;background:#fdecea}.pa.sai{opacity:.75}
+.the{position:absolute;z-index:5;border-radius:18px;background:#fff;border:4px solid var(--c);box-shadow:0 5px 0 rgba(22,52,74,.2);font-weight:800;font-size:27px;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 14px;touch-action:none;cursor:grab;transition:left .3s,top .3s,background .2s}
+.the.keo{transition:none;z-index:20;cursor:grabbing}.the.sel{background:#fff3d1;border-color:#ffb400}
+.o{position:absolute;border-radius:20px;border:4px dashed rgba(22,52,74,.35);background:rgba(255,255,255,.6)}.o.sang{border-color:#ffb400;background:#fff8e2}
+.kt{position:absolute;height:68px;padding:0 44px;border-radius:34px;background:var(--c);color:#fff;font-weight:800;font-size:30px;box-shadow:0 6px 0 var(--c2);z-index:6}.kt[disabled]{opacity:.4;cursor:default}.kt:active{translate:0 3px}
+.gt{position:absolute;left:112px;width:900px;bottom:18px;min-height:88px;border-radius:22px;background:#fff;border:4px solid #2a9355;padding:10px 24px;font-weight:700;font-size:24px;line-height:1.32;z-index:46;display:flex;align-items:center}.gt.x{border-color:#d9651e}
+.ds{position:absolute;left:120px;width:1040px;height:84px;border-radius:20px;background:#fff;box-shadow:0 5px 0 rgba(22,52,74,.14);display:flex;align-items:center;gap:14px;padding:0 16px 0 26px;font-weight:700;font-size:26px;line-height:1.25;border:4px solid #fff}.ds span{flex:1}
+.ds button{width:112px;height:56px;border-radius:28px;background:#e8f0f4;font-weight:800;font-size:25px}.ds button.sel{background:#ffb400;color:#3a2a00}.ds.ok{border-color:#2a9355}.ds.sai{border-color:#d5433b}.ds button.dung{background:#2a9355;color:#fff}
+.phan{position:absolute;left:620px;width:560px;height:74px;border-radius:24px;background:#fff;display:flex;align-items:center;gap:18px;padding:0 22px 0 12px;font-weight:800;font-size:29px;text-align:left;box-shadow:0 6px 0 rgba(22,52,74,.18)}.phan i{width:54px;height:54px;border-radius:50%;background:var(--pc);color:#fff;font-style:normal;text-align:center;line-height:56px;font-size:30px}.phan u{margin-left:auto;text-decoration:none;color:#2a9355;font-size:34px}.phan.cur{animation:cur 1.3s infinite}@keyframes cur{50%{box-shadow:0 0 0 8px #ffcf4d,0 6px 0 rgba(22,52,74,.18)}}
+.bia h1{position:absolute;left:0;right:0;top:118px;margin:0;text-align:center;font-weight:800;font-size:84px;line-height:1.1;color:#fff;text-shadow:0 4px 22px rgba(0,30,45,.6)}.bia p{position:absolute;left:0;right:0;margin:0;text-align:center;font-weight:800;color:#d8f6f2;font-size:34px;text-shadow:0 2px 10px rgba(0,30,45,.6)}
+.lat{position:absolute;width:330px;height:420px;perspective:1200px}.lat>div{position:absolute;inset:0;transition:transform .8s;transform-style:preserve-3d}.lat.mo>div{transform:rotateY(180deg)}.lat section{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:30px;background:#fff;box-shadow:0 8px 0 rgba(22,52,74,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 20px;gap:4px}.lat section.sau{transform:rotateY(180deg)}.lat section.tr{background:var(--c);color:#fff;font-size:30px;font-weight:800}
+.bg24{position:absolute;left:60px;top:104px;width:1160px;border-collapse:separate;border-spacing:7px;table-layout:fixed}.bg24 th,.bg24 td{border-radius:16px;padding:6px 10px;font-size:23px;line-height:1.22;text-align:center;height:88px}.bg24 th{color:#fff;font-weight:800;font-size:25px;height:58px}.bg24 td{background:#fff;font-weight:700}.bg24 td:first-child{background:#dfeef2;font-weight:800;text-align:left}
+input[type=range].tr{position:absolute;-webkit-appearance:none;appearance:none;height:18px;border-radius:9px;background:linear-gradient(90deg,#bfe0f2,#2B6FD6);outline-offset:8px;touch-action:none}input[type=range].tr::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;border-radius:50%;background:#ffb400;border:6px solid #fff;box-shadow:0 4px 8px rgba(22,52,74,.4);cursor:grab}input[type=range].tr::-moz-range-thumb{width:42px;height:42px;border-radius:50%;background:#ffb400;border:6px solid #fff}
+@media (prefers-reduced-motion:reduce){.phan.cur,.hien{animation:none}}
+#stage:has(.gt)~#cap{display:none!important}
+
+#cong{position:fixed;inset:0;z-index:99;background:rgba(6,40,52,.62);overflow:auto;padding:12px;display:flex;font-family:"Baloo 2",sans-serif}
+#cong form{margin:auto;width:100%;max-width:440px;background:#fff;border-radius:22px;padding:18px 22px 20px;box-sizing:border-box;color:#12303b}
+#cong h2{margin:0;font-size:26px;line-height:1.2;color:#0e4a5d}#cong p{margin:2px 0 10px;font-size:16px;font-weight:700;color:#4b6570}
+#cong label{display:block;font-size:16px;font-weight:800;margin-bottom:8px}#cong input{display:block;width:100%;box-sizing:border-box;font:700 18px "Baloo 2",sans-serif;padding:7px 14px;border:2px solid #9fc3cf;border-radius:12px;color:#12303b;background:#fff}
+#cong input:focus{outline:3px solid #7fd1de;border-color:#0f8b8d}#cong .bao{color:#b3261e;font-size:16px;font-weight:800;min-height:22px}
+#cong button{font:800 19px "Baloo 2",sans-serif;border:0;border-radius:14px;padding:9px 22px;background:#0f7f81;color:#fff;cursor:pointer;margin-right:10px}#cong button.phu{background:#e3eff2;color:#0e4a5d}
+#cong button:focus-visible{outline:3px solid #ffb400}
+.gui-tt{position:absolute;color:#1d7340}.gui-tt.dang,.gui-tt.cham{color:#8a5200}
+</style></head><body>
+<div id="fit"><div id="bg"></div><div id="stage"></div><div id="title"></div>
+<button id="bMenu" class="hud" aria-label="Các phần của bài"></button><button id="bMap" class="hud" aria-label="Nội dung bài học"></button><button id="bSay" class="hud" aria-label="Nghe lại lời cô"></button><button id="bCap" class="hud" aria-label="Bật tắt phụ đề" aria-pressed="false">CC</button><div id="star" class="hud"></div>
+<button id="bPrev" class="hud" aria-label="Quay lại"></button><button id="bNext" class="hud" aria-label="Tiếp theo"></button><div id="cap"></div><div id="menu"></div><div id="fx"></div></div>
+<div id="xoay">Xoay ngang điện thoại để xem rõ hơn</div><script>var BAI={"id": "SINH10_BAI10_CO_YEN", "ten": "Sinh10_Bai10_TraoDoiChatQuaMang", "tieuDe": "Sinh học 10 – Bài 10. Trao đổi chất qua màng tế bào", "diemToiDa": 10, "tocDo": 1, "khen": ["k1", "k2", "k3"], "sai": ["x1", "x2"], "anh": []},TXT={"m2_0": "Cô chào các em!", "m2_1": "Khi ăn bún, các em hẳn đã thấy rau muống chẻ. Lúc mới chẻ, sợi rau còn thẳng.", "m2_2": "Ngâm vào nước một lúc, sợi rau lại cuộn tròn.", "m2_3": "Nước đã đi đâu, và vì sao sợi rau cong lại? Học xong bài này, các em sẽ tự trả lời được.", "m3_0": "Bài học hôm nay gồm năm phần.", "m3_1": "Phần một: khái niệm.", "m3_2": "Phần hai: vận chuyển thụ động.", "m3_3": "Phần ba: thẩm thấu.", "m3_4": "Phần bốn: vận chuyển chủ động.", "m3_5": "Phần năm: vận chuyển nhờ biến dạng màng.", "m3_6": "Các em bấm vào phần đang sáng để bắt đầu nhé!", "m4_0": "Tế bào không thể tồn tại nếu không trao đổi chất với môi trường.", "m4_1": "Tế bào lấy vào đường đơn, amino acid, nucleotide, acid béo để làm nguyên liệu.", "m4_2": "Tế bào thải ra carbon dioxide và nhiều chất thải khác.", "m4_3": "Sự vận chuyển các chất ra, vào tế bào qua màng như vậy gọi là trao đổi chất qua màng tế bào.", "m5_0": "Không phải chất nào cũng qua màng được.", "m5_1": "Màng có lớp kép phospholipid, phần giữa kị nước.", "m5_2": "Xen vào đó là các protein xuyên màng.", "m5_3": "Vì thế, mỗi chất có lối đi riêng: qua lớp kép phospholipid, qua protein, hoặc được màng bao lại thành túi. Ta nói màng tế bào có tính chọn lọc.", "m6_0": "Các em chọn câu trả lời đúng nhé!", "m7_0": "Các em nhìn hai phía của màng: một bên nhiều chất tan, một bên ít.", "m7_1": "Chất tan khuếch tán từ nơi nồng độ cao đến nơi nồng độ thấp, tức là xuôi chiều gradient nồng độ.", "m7_2": "Cách này không tiêu tốn năng lượng, nên gọi là vận chuyển thụ động.", "m8_0": "Kiểu thứ nhất là khuếch tán đơn giản.", "m8_1": "Các phân tử nhỏ, không phân cực như oxygen, carbon dioxide đi thẳng qua lớp kép phospholipid.", "m8_2": "Ion tuy rất nhỏ nhưng tích điện, nên không qua được phần kị nước của lớp kép.", "m8_3": "Các em nhớ: khuếch tán đơn giản là đi thẳng qua lớp kép phospholipid.", "m9_0": "Vậy ion, các chất phân cực và amino acid đi bằng lối nào? Chúng đi nhờ protein xuyên màng. Đó là khuếch tán tăng cường.", "m9_1": "Protein kênh tạo thành ống cho từng loại chất đi qua.", "m9_2": "Protein mang thì liên kết với chất, rồi biến đổi cấu hình để đưa chất sang bên kia.", "m9_3": "Nước qua lớp kép rất chậm. Nhờ kênh aquaporin, mỗi giây có tới ba tỉ phân tử nước đi qua!", "m10_0": "Các em kéo thanh trượt để tăng chênh lệch nồng độ.", "m10_1": "Với khuếch tán đơn giản, tốc độ tăng theo.", "m10_2": "Với khuếch tán tăng cường, tốc độ tăng đến một mức rồi dừng.", "m10_3": "Vì lúc đó tất cả protein vận chuyển đã hoạt động hết công suất. Hiện tượng này gọi là bão hoà kênh.", "m11_0": "Mỗi chất đi bằng lối nào? Các em kéo thẻ vào đúng cột nhé!", "m12_0": "Nước cũng khuếch tán qua màng.", "m12_1": "Bên trái có nồng độ chất tan thấp, bên phải có nồng độ chất tan cao.", "m12_2": "Nước đi từ nơi có nồng độ chất tan thấp tới nơi có nồng độ chất tan cao.", "m12_3": "Sự khuếch tán của các phân tử nước qua màng tế bào gọi là thẩm thấu.", "m13_0": "So với tế bào, môi trường bên ngoài có ba loại.", "m13_1": "Môi trường ưu trương có nồng độ chất tan cao hơn trong tế bào. Nước đi ra, hồng cầu co lại.", "m13_2": "Môi trường đẳng trương có nồng độ chất tan bằng trong tế bào. Hồng cầu giữ nguyên hình dạng.", "m13_3": "Môi trường nhược trương có nồng độ chất tan thấp hơn. Nước đi vào, hồng cầu phồng lên và có thể vỡ.", "m14_0": "Tế bào thực vật có thêm thành tế bào vững chắc.", "m14_1": "Ở môi trường nhược trương, nước chỉ vào đến một mức nhất định, tế bào trương nước mà không vỡ.", "m14_2": "Ở môi trường ưu trương, tế bào mất nước, chất nguyên sinh cùng màng sinh chất co lại, tách khỏi thành. Đó là co nguyên sinh.", "m14_3": "Vì vậy lá rau mất nước thì héo, đủ nước thì tươi.", "m15_0": "Giờ ta trở lại với sợi rau muống.", "m15_1": "Mặt ngoài sợi rau có lớp cutin nên khó thấm nước, mặt trong thì không.", "m15_2": "Nước vào các tế bào mặt trong nhanh hơn, làm chúng trương lên nhiều hơn.", "m15_3": "Mặt trong dài ra, mặt ngoài ít dãn, thế là sợi rau cuộn tròn. Các em đã giải được câu đố đầu bài rồi!", "m16_0": "Cốc nào chứa dung dịch ưu trương so với hồng cầu? Các em bấm vào cốc đó nhé!", "m17_0": "Có lúc tế bào cần đưa chất từ nơi nồng độ thấp tới nơi nồng độ cao, tức là ngược chiều gradient nồng độ.", "m17_1": "Việc này phải tiêu tốn năng lượng.", "m17_2": "Tế bào dùng những protein hoạt động như chiếc bơm. Đó là vận chuyển chủ động, còn gọi là vận chuyển tích cực.", "m18_0": "Ví dụ tiêu biểu là bơm Na – K.", "m18_1": "Bên trong tế bào có nhiều ion potassium, bên ngoài có nhiều ion sodium.", "m18_2": "Bơm dùng năng lượng của ATP để đẩy ion sodium ra ngoài.", "m18_3": "Rồi bơm đưa ion potassium vào trong. Cả hai loại ion đều đi ngược chiều gradient nồng độ của mình.", "m19_0": "Các em có biết không?", "m19_1": "Ngay cả lúc nghỉ ngơi, các tế bào trong cơ thể vẫn dùng tới bốn mươi phần trăm năng lượng cho vận chuyển chủ động.", "m19_2": "Tế bào thận dùng tới chín mươi phần trăm, để đưa glucose và amino acid từ nước tiểu trở lại máu.", "m19_3": "Tế bào niêm mạc dạ dày bơm ion H⁺ và Cl⁻, tạo môi trường acid giúp tiêu hoá thức ăn.", "m20_0": "Mỗi ý sau đúng hay sai? Các em chọn cho từng ý nhé!", "m21_0": "Protein, đường đa, DNA quá lớn, không qua được protein xuyên màng. Tế bào phải làm màng biến dạng để vận chuyển chúng.", "m21_1": "Bạch cầu “nuốt” vi khuẩn bằng cách này: màng bao lấy vi khuẩn, tạo thành túi vận chuyển đi vào tế bào chất. Đó là thực bào.", "m21_2": "Nếu tế bào lấy các chất tan từ môi trường theo cách tương tự, ta gọi là ẩm bào.", "m22_0": "Nhờ thụ thể trên màng, tế bào chọn được đúng chất cần lấy. Ví dụ, lipoprotein mang cholesterol gắn vào thụ thể rồi mới được đưa vào.", "m22_1": "Chiều ngược lại là xuất bào: túi vận chuyển liên kết với màng và giải phóng chất ra ngoài. Tế bào tuyến sữa tiết protein sữa bằng cách này.", "m22_2": "Thực bào, ẩm bào và xuất bào đều tiêu tốn năng lượng.", "m23_0": "Bạch cầu thực bào vi khuẩn theo thứ tự nào? Các em sắp xếp lại nhé!", "m24_0": "Chúng ta cùng chốt lại bài.", "m24_1": "Vận chuyển thụ động đi xuôi chiều nồng độ, không tiêu tốn năng lượng.", "m24_2": "Vận chuyển chủ động đi ngược chiều nồng độ, cần protein và năng lượng.", "m24_3": "Còn những vật quá lớn thì được màng bao lại thành túi, và cũng cần năng lượng.", "m24_4": "Nắm chắc ba ý này, các em sang phần luyện tập nhé!", "m25_0": "Hai kiểu khuếch tán này giống nhau ở điểm nào? Các em chọn một đáp án.", "m26_0": "Các em nối mỗi hình thức vận chuyển với ví dụ đúng nhé!", "m27_0": "Các em kéo từ thích hợp vào từng chỗ trống.", "m28_0": "Vì sao ướp muối giúp thịt, cá lâu hỏng? Các em nhớ lại ba loại môi trường nhé!", "m29_0": "Nước mặn tràn vào ruộng lúa. Các em xét từng ý xem đúng hay sai.", "m30_0": "Chúc mừng các em đã hoàn thành bài học!", "m30_1": "Về nhà, các em thử làm một việc nhỏ: ngâm vài lát dưa chuột vào nước muối đặc, vài lát vào nước lọc.", "m30_2": "Sau ba mươi phút, hãy so sánh độ cứng của chúng và giải thích bằng kiến thức thẩm thấu. Hẹn gặp lại các em ở bài sau!", "k1": "Đúng rồi, em làm tốt lắm!", "k2": "Chính xác!", "k3": "Rất tốt, ta đi tiếp nhé!", "x1": "Chưa đúng rồi. Em xem lại hình và thử lần nữa nhé!", "x2": "Ta cùng xem đáp án và lời giải thích nhé."},DUR={"m2_0": 1.88, "m2_1": 7.15, "m2_2": 4.42, "m2_3": 8.08, "m3_0": 3.07, "m3_1": 2.3, "m3_2": 3.15, "m3_3": 2.22, "m3_4": 3.15, "m3_5": 4.0, "m3_6": 4.42, "m4_0": 6.04, "m4_1": 7.23, "m4_2": 5.19, "m4_3": 8.42, "m5_0": 3.92, "m5_1": 4.68, "m5_2": 3.75, "m5_3": 12.76, "m6_0": 3.41, "m7_0": 6.21, "m7_1": 8.76, "m7_2": 6.29, "m8_0": 3.75, "m8_1": 8.51, "m8_2": 7.15, "m8_3": 6.46, "m9_0": 10.71, "m9_1": 5.1, "m9_2": 7.66, "m9_3": 8.17, "m10_0": 4.85, "m10_1": 4.17, "m10_2": 5.7, "m10_3": 9.02, "m11_0": 5.53, "m12_0": 3.15, "m12_1": 6.38, "m12_2": 6.72, "m12_3": 6.38, "m13_0": 4.59, "m13_1": 8.34, "m13_2": 8.42, "m13_3": 9.02, "m14_0": 4.59, "m14_1": 8.59, "m14_2": 11.14, "m14_3": 4.76, "m15_0": 3.41, "m15_1": 6.55, "m15_2": 6.72, "m15_3": 9.19, "m16_0": 7.06, "m17_0": 9.44, "m17_1": 3.49, "m17_2": 9.87, "m18_0": 3.15, "m18_1": 6.63, "m18_2": 5.28, "m18_3": 8.93, "m19_0": 2.39, "m19_1": 10.29, "m19_2": 8.76, "m19_3": 7.74, "m20_0": 4.93, "m21_0": 10.63, "m21_1": 11.05, "m21_2": 7.32, "m22_0": 11.82, "m22_1": 12.42, "m22_2": 5.1, "m23_0": 6.29, "m24_0": 2.9, "m24_1": 6.46, "m24_2": 6.55, "m24_3": 7.23, "m24_4": 4.85, "m25_0": 6.55, "m26_0": 5.28, "m27_0": 4.25, "m28_0": 7.23, "m29_0": 6.04, "m30_0": 3.92, "m30_1": 9.1, "m30_2": 10.54, "k1": 2.73, "k2": 1.45, "k3": 2.64, "x1": 4.85, "x2": 4.08},NHIP={};window.BAOCAO={"url": "https://script.google.com/macros/s/AKfycbxjYUXCOfHftOaZgnrz0HL9PmFJs_yx9FNnasJ2Momis_sRVnt5DXwqMTGRQVS3bO7e/exec", "ma": "Sinh10_BaiGiang_Bai10", "ten": "Sinh 10 – Bài giảng Bài 10. Trao đổi chất qua màng tế bào"};
+/* Kết nối LMS: tự nhận SCORM 1.2 hoặc 2004; không có LMS thì bài vẫn chạy bình thường */
+var LMS=(function(){
+  var api=null,v=null,on=false,t0=Date.now();
+  function look(w,d){if(!w||d>10)return null;try{if(w.API_1484_11){v='2004';return w.API_1484_11}if(w.API){v='1.2';return w.API}}catch(e){}
+    try{if(w.parent&&w.parent!==w)return look(w.parent,d+1)}catch(e){}return null}
+  function set(k,x){try{v==='2004'?api.SetValue(k,String(x)):api.LMSSetValue(k,String(x))}catch(e){}}
+  function get(k){try{return v==='2004'?api.GetValue(k):api.LMSGetValue(k)}catch(e){return ''}}
+  function commit(){try{v==='2004'?api.Commit(''):api.LMSCommit('')}catch(e){}}
+  function time(){var s=Math.round((Date.now()-t0)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60,p=function(n){return(n<10?'0':'')+n};
+    return v==='2004'?'PT'+h+'H'+m+'M'+c+'S':(h<100?('0000'+h).slice(-4):h)+':'+p(m)+':'+p(c)}
+  return{
+    co:function(){return on},
+    init:function(){api=look(window,0);if(!api){try{if(window.opener)api=look(window.opener,1)}catch(e){}}if(!api)return null;
+      try{var r=v==='2004'?api.Initialize(''):api.LMSInitialize('');on=(r===true||r==='true')}catch(e){}
+      if(!on)return null;
+      var st=v==='2004'?get('cmi.completion_status'):get('cmi.core.lesson_status');
+      if(!/completed|passed/.test(st)){set(v==='2004'?'cmi.completion_status':'cmi.core.lesson_status','incomplete');commit()}
+      return get('cmi.suspend_data')||null},
+    save:function(raw,max,data,done){if(!on)return;var p=v==='2004'?'cmi.score.':'cmi.core.score.';
+      set(p+'min',0);set(p+'max',max);set(p+'raw',raw);
+      if(v==='2004'){set('cmi.score.scaled',(raw/max).toFixed(4));if(done){set('cmi.completion_status','completed');set('cmi.success_status',raw/max>=.5?'passed':'failed')}}
+      else if(done)set('cmi.core.lesson_status','completed');
+      set('cmi.suspend_data',data);commit()},
+    quit:function(){if(!on)return;set(v==='2004'?'cmi.session_time':'cmi.core.session_time',time());
+      set(v==='2004'?'cmi.exit':'cmi.core.exit','suspend');commit();try{v==='2004'?api.Terminate(''):api.LMSFinish('')}catch(e){}on=false}
+  }})();
+
+var SAY=null;
+var $=function(s,r){return(r||document).querySelector(s)};
+var stage=$('#stage'),bg=$('#bg'),fx=$('#fx'),capEl=$('#cap'),titleEl=$('#title');
+var IMG=function(n){return window.EMB?EMB.img[n]:'img/'+n+'.webp'},AUD=function(n){return window.EMB?EMB.aud[n]:'audio/'+n+'.mp3'};
+var MAU=[['#C8375D','#fff','#A82348'],['#0F8B8D','#fff','#0B6B6D'],['#2B6FD6','#fff','#1D55AB'],['#2A9355','#fff','#1D7340'],['#D9651E','#fff','#B04C10'],['#7A4FC0','#fff','#5E38A0']];
+var CHU=['không','một','hai','ba','bốn','năm'];
+/* ---------- khung hình ---------- */
+var KF=1;function fit(){var d=document.documentElement,w=Math.min(innerWidth,d.clientWidth||innerWidth),h=Math.min(innerHeight,d.clientHeight||innerHeight);KF=Math.min(w/1280,h/720);var f=$('#fit');f.style.left=(w-1280*KF)/2+'px';f.style.top=(h-720*KF)/2+'px';f.style.transform='scale('+KF+')';$('#xoay').classList.toggle('on',h>w&&w<700)}
+addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300)});if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+/* ---------- âm thanh ---------- */
+var tk=0,au=new Audio(),curIv=null,lastSay=null,capOn=true;au.preload='auto';
+function stopA(){try{au.pause()}catch(e){}clearInterval(curIv);curIv=null}
+function play(id,cues,tick){stopA();var my=tk,seq=play.n=(play.n||0)+1;cues=(cues||[]).slice();
+  capEl.classList.toggle('on',capOn&&!!TXT[id]);
+  // câu có [nghỉ N]: phụ đề chỉ hiện phần đã đọc, không lộ đáp án trong lúc bé suy nghĩ
+  var phan=(TXT[id]||'').split(/\s*\[nghỉ[^\]]*\]\s*/);capEl.textContent=phan[0];
+  if(phan.length>1)(NHIP[id]&&NHIP[id].nghi||[]).forEach(function(q,i){cues.push([q[1],function(){capEl.textContent=phan[i+1]||''}])});
+  cues.sort(function(a,b){return a[0]-b[0]});
+  return new Promise(function(res){
+    var fake=false,t0=0,D=DUR[id]||2,fin=false;
+    function end(){if(fin)return;fin=true;clearInterval(curIv);if(my!==tk||seq!==play.n)return;cues.forEach(function(c){c[1]()});if(tick)tick(D+1);capEl.classList.remove('on');res()}
+    function now(){return fake?(Date.now()-t0)/1000:au.currentTime}
+    function goFake(){if(!fake&&!fin&&seq===play.n){fake=true;t0=Date.now()}}
+    au.onended=function(){if(seq===play.n)end()};au.onerror=goFake;
+    au.src=AUD(id);var p=au.play();if(p&&p.catch)p.catch(goFake);
+    curIv=setInterval(function(){if(my!==tk||seq!==play.n)return;var t=now();while(cues.length&&cues[0][0]<=t)cues.shift()[1]();if(tick)tick(t);if(fake&&t>D)end()},40)})}
+// mốc giây mà từ `tu` được đọc (lần thứ `lan`), lấy từ nhip.json; không thấy thì ước theo tỉ lệ `du`
+function moc(id,tu,lan,du){var a=(NHIP[id]&&NHIP[id].tu||[]).filter(function(x){return x[0]===tu.toLowerCase()})[(lan||1)-1];return a?a[1]:(DUR[id]||2)*(du==null?.5:du)}
+function nghi(id,i){var a=NHIP[id]&&NHIP[id].nghi;return a&&a[i||0]||[(DUR[id]||4)*.5,(DUR[id]||4)*.5+.1]}
+function say(id,cues,tick){lastSay=id;return play(id,cues,tick)}
+function wait(ms){var my=tk;return new Promise(function(r){setTimeout(function(){if(my===tk)r()},ms)})}
+var AC=null;function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function tone(f,at,d,v,type,f2){var c=ac();if(!c)return;var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+at;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+var SFX={pop:function(){tone(420,0,.12,.12,'sine',820)},ding:function(){tone(784,0,.25,.12);tone(1047,.12,.35,.12);tone(1319,.24,.5,.1)},no:function(){tone(300,0,.2,.1,'triangle',220);tone(240,.18,.25,.1,'triangle',180)},
+  tu:function(){[0,.5].forEach(function(a,i){var d=i?.75:.35;[466,587,698].forEach(function(f){tone(f,a,d,.07,'triangle')})})},yay:function(){[523,659,784,1047,784,1047].forEach(function(f,i){tone(f,i*.12,.3,.1)})},tap:function(){tone(600,0,.06,.06)}};
+/* ---------- phần tử ---------- */
+function el(h,css,cls,par){var d=document.createElement('div');d.innerHTML=h;var e=d.children.length===1&&!css&&!cls?d.firstElementChild:d;if(cls)e.className=cls;if(css)e.style.cssText=css;(par||stage).appendChild(e);return e}
+function btn(h,css,cls,fn,label,par){var b=document.createElement('button');b.innerHTML=h;b.className=cls||'';b.style.cssText=css||'';if(label)b.setAttribute('aria-label',label);b.onclick=fn;(par||stage).appendChild(b);return b}
+function im(n,css,alt){return '<img alt="'+(alt||'')+'" src="'+IMG(n)+'" style="'+(css||'')+'">'}
+function re(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
+var I={next:'<svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+prev:'<svg viewBox="0 0 24 24"><path d="M19 12H6M12 5l-7 7 7 7" fill="none" stroke="#2f7fc4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+menu:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="#2f7fc4" stroke-width="3.4" stroke-linecap="round"/></svg>',
+map:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#2f7fc4"/></svg>',
+say:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="#2f7fc4"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#2f7fc4" stroke-width="2.4" stroke-linecap="round"/></svg>',
+star:'<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.7 5.6 21.3l1.6-7.1L1.8 9.4 9 8.6z" fill="#FFC21A" stroke="#E09B00" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+tick:'<svg viewBox="0 0 24 24" class="tick pop"><circle cx="12" cy="12" r="11" fill="#35b34a" stroke="#fff" stroke-width="2"/><path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+/* ---------- trạng thái ---------- */
+var ST={done:{},pt:{},bad:{},end:0},MAX=BAI.diemToiDa;
+function pts(){return Object.keys(ST.pt).length}
+function save(done){if(done)ST.end=1;$('#star span').textContent=pts()+'/'+MAX;ST.best=Math.max(ST.best||0,pts());LMS.save(ST.best,MAX,JSON.stringify({m:ST.best,d:Object.keys(ST.done).join(''),p:Object.keys(ST.pt).join(','),b:Object.keys(ST.bad).join(','),e:ST.end,s:cur}),ST.end)}
+function wrong(k){if(!ST.pt[k])ST.bad[k]=1}
+function right(k){if(!ST.bad[k]&&!ST.pt[k]){ST.pt[k]=1;re($('#star'),'hop')}save()}
+var kk=0;function praise(){SFX.ding();return play(BAI.khen[kk++%BAI.khen.length])}
+function oops(count){SFX.no();return play(BAI.sai[count?BAI.sai.length-1:0])}
+/* ---------- pháo giấy ---------- */
+function confetti(n){var C=['#E23A3A','#F07F1F','#F2BE1A','#2FAE43','#2F8FD8','#8B46BE'];if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  for(var i=0;i<n;i++){(function(){var s=document.createElement('div'),x=Math.random()*1280,w=12+Math.random()*12;s.style.cssText='position:absolute;top:-30px;left:'+x+'px;width:'+w+'px;height:'+w*.6+'px;border-radius:3px;background:'+C[i%6];fx.appendChild(s);
+    var a=s.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate('+(Math.random()*240-120)+'px,780px) rotate('+(Math.random()*1200-600)+'deg)'}],{duration:2200+Math.random()*2200,delay:Math.random()*700,easing:'ease-in'});a.onfinish=function(){s.remove()}})()}}
+/* ---------- điều hướng ---------- */
+var cur='m1',SCR={},ORDER=[],nextFn=null;
+function next(on,fn){$('#bNext').classList.toggle('on',!!on);$('#bNext').tabIndex=on?0:-1;nextFn=fn||null}
+function go(id){tk++;stopA();SAY=null;capEl.classList.remove('on');cur=id;var s=SCR[id];stage.innerHTML='';stage.className='';next(false);titleEl.textContent=s.t&&!s.hideT?s.t:'';
+  var c=s.n==null?['#155E75','#fff','#0E4A5D']:MAU[s.n];[titleEl,stage].forEach(function(e){e.style.setProperty('--c',c[0]);e.style.setProperty('--ct',c[1]);e.style.setProperty('--c2',c[2])});
+  bg.style.backgroundImage='url("'+IMG(s.bg)+'")';$('#bPrev').style.display=id==='m1'?'none':'';lastSay=null;
+  ['#bMenu','#bMap','#bSay','#bCap','#star'].forEach(function(q){$(q).style.display=id==='m1'?'none':''});
+  if(id!=='m1')save();s.r()}
+function after(id){var s=SCR[id];if(s.nx)return s.nx();return ORDER[Math.min(ORDER.indexOf(id)+1,ORDER.length-1)]}
+function add(id,t,bgn,r,o){o=o||{};SCR[id]={t:t,bg:bgn,r:r,n:o.n,nx:o.nx,hideT:o.hideT,q:o.q,xong:o.xong};ORDER.push(id)}
+
+/* ================= CÔNG CỤ VẼ VÀ TRÒ CHƠI ================= */
+var NS='http://www.w3.org/2000/svg';
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function kep(x){return x<0?0:x>1?1:x}function em(x){x=kep(x);return x*x*(3-2*x)}function lai(a,b,t){return a+(b-a)*t}
+/* đọc lần lượt từng đoạn lời; fns[i] chạy đúng lúc đoạn i bắt đầu */
+function giang(p,fns){next(true);return(async function(){for(var i=0;TXT[p+'_'+i]!=null;i++){if(fns[i])fns[i]();await play(p+'_'+i);await wait(260)}})()}
+function hoi(p){SAY=function(){play(p+'_0')};return play(p+'_0')}
+function grad(id,a,b,c){return '<radialGradient id="'+id+'" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="'+a+'"/><stop offset=".55" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient>'}
+var DEFS='<defs>'+grad('gh','#ffb3a0','#f4745c','#cf4a36')+grad('gO','#ff9d96','#e2413c','#a92320')+grad('gC','#8d99a6','#4a5763','#27313b')+grad('gN','#ffd98a','#f2a11f','#bf7306')+grad('gK','#c9a7ff','#8b5bd6','#5b33a0')+grad('gW','#c8ecff','#4fb4ec','#1f7fc0')+grad('gG','#b7ecb4','#4db257','#25803a')+grad('gP','#ffc4dc','#e56a9c','#b33c6f')+grad('gV','#8fe0a0','#36a552','#1a7434')+
+ '<linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#1f5fc4"/><stop offset=".35" stop-color="#69a8f5"/><stop offset="1" stop-color="#1f55b0"/></linearGradient><linearGradient id="gpu" x1="0" x2="1"><stop offset="0" stop-color="#c05a10"/><stop offset=".35" stop-color="#ffb36b"/><stop offset="1" stop-color="#b9540d"/></linearGradient><linearGradient id="gca" x1="0" x2="1"><stop offset="0" stop-color="#138071"/><stop offset=".35" stop-color="#6ad6c2"/><stop offset="1" stop-color="#0f6c60"/></linearGradient>'+
+ '<marker id="mt" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>';
+function sv(h){var s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 1280 720');s.setAttribute('class','sv');s.innerHTML=DEFS+(h||'');stage.appendChild(s);return s}
+function G(par,h){var g=document.createElementNS(NS,'g');g.innerHTML=h||'';par.appendChild(g);return g}
+function dat(g,x,y,r,k){g.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')'+(r?' rotate('+r.toFixed(1)+')':'')+(k!=null?' scale('+k.toFixed(3)+')':''))}
+function hs(g,o){g.setAttribute('opacity',o)}
+function loop(f){var my=tk,t0=performance.now();(function s(n){if(my!==tk)return;f(Math.max(0,(n-t0)/1000));requestAnimationFrame(s)})(t0)}
+function tw(d,f){var my=tk,t0=performance.now();return new Promise(function(r){(function s(n){if(my!==tk)return;var x=kep((n-t0)/d/1000);f(x);x<1?requestAnimationFrame(s):r()})(t0)})}
+function mui(x1,y1,x2,y2,c,w){return '<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+c+'" stroke-width="'+(w||10)+'" stroke-linecap="round" fill="none" marker-end="url(#mt)"/>'}
+/* lớp kép phospholipid nằm ngang, tâm y; ho=[[x0,x1],…] là chỗ trống cho protein */
+var MH=62;
+function kepMang(x0,x1,y,ho){var s='<rect x="'+x0+'" y="'+(y-MH)+'" width="'+(x1-x0)+'" height="'+2*MH+'" fill="#ffe9ae"/>',h='';
+  (ho||[]).forEach(function(q){s+='<rect x="'+q[0]+'" y="'+(y-MH-1)+'" width="'+(q[1]-q[0])+'" height="'+(2*MH+2)+'" fill="#d9f0f0"/>'});
+  for(var x=x0+15;x<x1;x+=30){if((ho||[]).some(function(q){return x>q[0]-13&&x<q[1]+13}))continue;
+    [-1,1].forEach(function(d){var a=y+d*(MH-10),b=y+d*5,m=(a+b)/2;h+='<path d="M'+(x-5)+' '+a+'Q'+(x-10)+' '+m+' '+(x-5)+' '+b+'M'+(x+5)+' '+a+'Q'+(x+10)+' '+m+' '+(x+5)+' '+b+'" stroke="#e3a92e" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="'+x+'" cy="'+(y+d*MH)+'" r="15.500" fill="url(#gh)"/>'})}
+  return s+h}
+/* protein: hai thuỳ quanh một khe; mo(o): 1 mở lên trên, -1 mở xuống dưới, 0 ống thẳng */
+function protein(par,x,y,fill,khe){var k=khe||16,g=G(par,'<g class="b"><rect x="'+(-k)+'" y="-74" width="'+2*k+'" height="148" fill="#0f3a7a" opacity=".22"/></g><g class="l"></g><g class="r"></g>');dat(g,x,y);
+  var L='<rect x="'+(-k-30)+'" y="-84" width="32" height="168" rx="15" fill="url(#'+fill+')"/>',R='<rect x="'+(k-2)+'" y="-84" width="32" height="168" rx="15" fill="url(#'+fill+')"/>';g.querySelector('.l').innerHTML=L;g.querySelector('.r').innerHTML=R;
+  g.mo=function(o){var a=11*o;g.querySelector('.l').setAttribute('transform','rotate('+(-a)+' '+(-k-14)+' 0)');g.querySelector('.r').setAttribute('transform','rotate('+a+' '+(k+14)+' 0)');g.querySelector('.b').setAttribute('opacity',o?0:1)};return g}
+function hat(c,chu,r,cx){return '<circle r="'+r+'" fill="url(#'+c+')"/>'+(chu?'<text y="'+(r*.36).toFixed(1)+'" text-anchor="middle" font-size="'+(cx||r*.95)+'" fill="#fff">'+chu+'</text>':'')}
+var H={O2:'<circle cx="-9" r="13" fill="url(#gO)"/><circle cx="9" r="13" fill="url(#gO)"/>',CO2:'<circle cx="-16" r="11" fill="url(#gO)"/><circle cx="16" r="11" fill="url(#gO)"/><circle r="13" fill="url(#gC)"/>',
+  Na:hat('gN','Na⁺',19,17),K:hat('gK','K⁺',19,18),W:hat('gW','',8),
+  glu:'<path d="M-20 0L-10 -17H10L20 0L10 17H-10Z" fill="url(#gG)" stroke="#1d6b31" stroke-width="2"/>',tan:hat('gP','',12),
+  atp:'<path d="M0 -40L9 -14L36 -20L18 2L34 24L8 18L0 42L-8 18L-34 24L-18 2L-36 -20L-9 -14Z" fill="#ffc933" stroke="#e08a00" stroke-width="3" stroke-linejoin="round"/><text y="8" text-anchor="middle" font-size="21" fill="#6b3a00">ATP</text>'};
+function nhan(h,x,y,c){return el(h,'left:'+x+'px;top:'+y+'px;'+(c?'--lc:'+c:''),'lab an'+(c?' m':''))}
+function bam(h,x,y,c,fn){return btn(h,'left:'+x+'px;top:'+y+'px;'+(c?'--lc:'+c:''),'lab an'+(c?' m':''),fn)}
+function hien(){[].forEach.call(arguments,function(e){if(e&&e.classList.contains('an')){e.classList.remove('an');e.classList.add('hien')}});}
+/* màng mềm: một đoạn màng ngang có túi lõm xuống; p từ 0 (phẳng) tới 1 (túi sắp tách), R bán kính túi */
+function tuiMang(x0,x1,cx,y,R,p){p=kep(p);if(p<=.001)return 'M'+x0+' '+y+'H'+x1;
+  var D=p*(2*R+16),n=lai(R*1.15,9,em((p-.35)/.65)),b=lai(R*.55,R,em(p/.6)),top=y+Math.max(4,D-2*b);
+  if(D<2*b)return 'M'+x0+' '+y+'H'+(cx-n-26)+'C'+(cx-n)+' '+y+' '+(cx-b)+' '+(y+D*.5)+' '+(cx-b*.72)+' '+(y+D*.8)+'Q'+cx+' '+(y+D*1.16)+' '+(cx+b*.72)+' '+(y+D*.8)+'C'+(cx+b)+' '+(y+D*.5)+' '+(cx+n)+' '+y+' '+(cx+n+26)+' '+y+'H'+x1;
+  var cy=y+D-b,a=Math.asin(Math.min(1,n/b)),yy=cy-b*Math.cos(a);
+  return 'M'+x0+' '+y+'H'+(cx-n-26)+'Q'+(cx-n)+' '+y+' '+(cx-n)+' '+yy.toFixed(1)+'A'+b.toFixed(1)+' '+b.toFixed(1)+' 0 1 0 '+(cx+n)+' '+yy.toFixed(1)+'Q'+(cx+n)+' '+y+' '+(cx+n+26)+' '+y+'H'+x1}
+function mangMem(par){var g=G(par,'<path fill="none" stroke="#f4745c" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" stroke="#ffe3a0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>');g.ve=function(d){g.children[0].setAttribute('d',d);g.children[1].setAttribute('d',d)};return g}
+/* nhập bào (t 0→1): vật rơi vào túi, túi tách, đi sâu vào trong. xuất bào: chạy ngược t */
+function nhapBao(par,x0,x1,cx,y,R,vat,sau){var m=mangMem(par),v=mangMem(par),o=G(par,vat),S=sau||120;
+  return function(t,giau){var p=em(t/.62),q=em((t-.66)/.34),D=p*(2*R+16),cy=y+D-R;
+    if(t<.64){m.ve(tuiMang(x0,x1,cx,y,R,p));hs(v,0)}else{m.ve('M'+x0+' '+y+'H'+x1);hs(v,1);var c=y+R+16+q*S,r=R;v.ve('M'+(cx-r)+' '+c+'A'+r+' '+r+' 0 1 1 '+(cx+r)+' '+c+'A'+r+' '+r+' 0 1 1 '+(cx-r)+' '+c);cy=c}
+    dat(o,cx,t<.64?Math.max(y-R*.9-14,lai(y-R*.9-14,cy,em(t/.5))):cy);hs(o,giau?0:1)}}
+/* ---------- chấm câu ---------- */
+function giai(html,x){var g=$('.gt',stage);if(g)g.remove();el('<div>'+html+'</div>','','gt hien'+(x?' x':''));capEl.classList.remove('on')}
+function cham(q,o){/* o.dung() → mảng phần sai; o.nhac(sai) lần đầu sai; o.mo() hiện đáp án; o.gt */
+  var lan=0,xong=false;return function(){if(xong)return;var s=o.dung();
+    if(!s.length){xong=true;right(q);if(o.ok)o.ok();giai(o.gt);next(true);praise()}
+    else{wrong(q);lan++;if(lan<2){o.nhac(s);oops(0)}else{xong=true;BC.cau(q,'S');save();o.mo();giai(o.gt,1);next(true);oops(1)}}}}
+function phuongAn(q,ds,dung,gt,o){o=o||{};var B=[],chon=-1,khoa=false,C=cham(q,{gt:gt,dung:function(){return chon===dung?[]:[chon]},ok:function(){khoa=true;B[dung].classList.add('ok')},nhac:function(){B[chon].classList.add('sai');re(B[chon],'shake')},mo:function(){khoa=true;B[chon].classList.add('sai');B[dung].classList.add('ok')}});
+  ds.forEach(function(t,i){B.push(btn('<i>'+'ABCD'[i]+'</i>'+t,(o.vt?o.vt(i):'left:'+(112+(i%2)*534)+'px;top:'+(o.y||300)+'px;margin-top:'+(i>>1)*134+'px;width:520px;height:116px'),'pa',function(){if(khoa||B[i].classList.contains('sai'))return;chon=i;C()}))});return B}
+function dungSai(q,ds,da,gt,y){var V=ds.map(function(){return null}),R=[],khoa=false;
+  ds.forEach(function(t,i){var d=el('<span>'+'abcd'[i]+') '+t+'</span>','top:'+(y+i*94)+'px','ds');R.push(d);['Đúng','Sai'].forEach(function(n,j){btn(n,'','',function(){if(khoa)return;SFX.tap();V[i]=!j;d.classList.remove('sai');[].forEach.call(d.querySelectorAll('button'),function(b,k){b.classList.toggle('sel',k===j)});K.disabled=V.indexOf(null)>=0},n+' ý '+'abcd'[i],d)})});
+  function mo(){khoa=true;K.remove();R.forEach(function(d,i){d.classList.remove('sai');d.classList.add(V[i]===da[i]?'ok':'sai');var b=d.querySelectorAll('button')[da[i]?0:1];b.className='dung'})}
+  var K=nutKT(cham(q,{gt:gt,dung:function(){return V.map(function(v,i){return v===da[i]?-1:i}).filter(function(i){return i>=0})},ok:mo,mo:mo,nhac:function(s){s.forEach(function(i){R[i].classList.add('sai');re(R[i],'shake')})}}));return R}
+function nutKT(fn){var b=btn('Kiểm tra','left:545px;bottom:24px','kt',function(){if(!b.disabled)fn()});b.disabled=true;return b}
+/* kéo thẻ vào ô; chạm thẻ rồi chạm ô cũng được. O[i].cho = các thẻ đúng, O[i].max sức chứa */
+function keoTha(q,T,O,gt){var khoa=false,sel=null,can=O.reduce(function(a,o){return a+(o.can||1)},0);
+  function cho(o,i){var n=o.max||1;if(n===1)return[o.x+(o.w-T.w)/2,o.y+(o.h-T.h)/2];return[o.x+14+(i%o.cot)*(T.w+12),o.y+o.dau+Math.floor(i/o.cot)*(T.h+12)]}
+  O.forEach(function(o,i){o.the=[];o.e=btn('','left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;height:'+o.h+'px','o',function(){if(sel)bo(sel,o)},o.ten||'Ô '+(i+1))});
+  var E=T.ds.map(function(t,i){var x=T.vt(i),e=btn(t.h,'left:'+x[0]+'px;top:'+x[1]+'px;width:'+T.w+'px;height:'+T.h+'px;'+(T.cs||''),'the',null,t.ten||'');e.id_=t.id;e.nha=x;
+    e.onpointerdown=function(ev){if(khoa)return;ev.preventDefault();e.classList.remove('hien');var p=pos(ev),bx=parseFloat(e.style.left),by=parseFloat(e.style.top),di=false;try{e.setPointerCapture(ev.pointerId)}catch(x){}
+      e.onpointermove=function(m){var r=pos(m);if(!di&&Math.hypot(r[0]-p[0],r[1]-p[1])<8)return;di=true;chon(null);e.classList.add('keo');e.style.left=bx+r[0]-p[0]+'px';e.style.top=by+r[1]-p[1]+'px';var o=tren(r);O.forEach(function(k){k.e.classList.toggle('sang',k===o)})};
+      e.onpointerup=e.onpointercancel=function(m){e.onpointermove=e.onpointerup=e.onpointercancel=null;e.classList.remove('keo');O.forEach(function(k){k.e.classList.remove('sang')});if(!di){if(sel&&sel!==e&&e.o){bo(sel,e.o)}else chon(sel===e?null:e);SFX.tap();return}var o=tren(pos(m));o?bo(e,o):ve(e)}};
+    e.onkeydown=function(k){if(k.key==='Enter'||k.key===' '){k.preventDefault();if(!khoa)chon(sel===e?null:e)}};return e});
+  function chon(e){if(sel)sel.classList.remove('sel');sel=e;if(e)e.classList.add('sel')}
+  function pos(ev){var b=$('#fit').getBoundingClientRect();return[(ev.clientX-b.left)/KF,(ev.clientY-b.top)/KF]}
+  function tren(p){return O.filter(function(o){return p[0]>o.x-10&&p[0]<o.x+o.w+10&&p[1]>o.y-10&&p[1]<o.y+o.h+10})[0]}
+  function xep(o){o.the.forEach(function(e,i){var c=cho(o,i);e.style.left=c[0]+'px';e.style.top=c[1]+'px'})}
+  function roi(e){if(e.o){var o=e.o;o.the.splice(o.the.indexOf(e),1);e.o=null;xep(o)}}
+  function ve(e){roi(e);e.style.left=e.nha[0]+'px';e.style.top=e.nha[1]+'px';soat()}
+  function bo(e,o){chon(null);e.classList.remove('sai');if(o.the.length>=(o.max||1)&&e.o!==o)ve(o.the[0]);roi(e);o.the.push(e);e.o=o;xep(o);SFX.pop();soat()}
+  function soat(){K.disabled=O.reduce(function(a,o){return a+o.the.length},0)<can}
+  function dong(){khoa=true;chon(null);K.remove();O.forEach(function(o){o.the.forEach(function(e){e.classList.remove('sai');e.classList.add('ok')})});E.forEach(function(e){if(!e.o)e.style.opacity=.35})}
+  var K=nutKT(cham(q,{gt:gt,dung:function(){return E.filter(function(e){return e.o&&e.o.cho.indexOf(e.id_)<0})},ok:dong,nhac:function(s){s.forEach(function(e){re(e,'sai');re(e,'shake')});setTimeout(function(){if(!khoa)s.forEach(function(e){if(e.isConnected&&e.classList.contains('sai')){e.classList.remove('sai','shake');ve(e)}})},1100)},
+    mo:function(){E.forEach(function(e){if(e.o)roi(e)});E.forEach(function(e){var o=O.filter(function(o){return o.cho.indexOf(e.id_)>=0&&o.the.length<(o.max||1)})[0];if(o){o.the.push(e);e.o=o;xep(o)}else{e.style.left=e.nha[0]+'px';e.style.top=e.nha[1]+'px'}});dong()}}));return E}
+function co(i,x,h,cls){return el(im('co'+i,'height:'+h+'px;display:block'),'left:'+x+'px;bottom:0;z-index:1','abs '+(cls||'rise'))}
+/* màn câu hỏi: làm lại câu sai thì bấm Tiếp đi tới câu sai kế tiếp */
+var LAM=null,CAU={};
+function cau(id,t,q,n,r){CAU[q]=id;add(id,t,'nen',function(){hoi(id);r()},{n:n,q:q,nx:function(){if(LAM){var i=LAM.indexOf(id);if(i>=0){if(i+1<LAM.length)return LAM[i+1];LAM=null;return 'm30'}}return ORDER[ORDER.indexOf(id)+1]}})}
+function xongPhan(n){return function(){ST.done[n]=1;save();BC.gui()}}
+
+/* ================= MỞ ĐẦU ================= */
+add('m1','Bìa','bia',function(){stage.className='bia';
+  stage.insertAdjacentHTML('beforeend','<p style="top:58px">Sinh học 10 · Bài 10</p><h1>Trao đổi chất<br>qua màng tế bào</h1>');
+  btn('Vào bài học','position:absolute;left:50%;top:336px;transform:translateX(-50%);height:88px;font-size:40px;padding:0 54px','big',function(){ac();SFX.ding();function vao(){var g=ST.resume&&SCR[ST.resume]?ST.resume:'m2';ST.resume=null;go(g)}BC.bat()?BC.cong(vao):vao()},'Vào bài học');
+  el('Cô <b>Đoàn Thị Yến</b><br><span style="font-size:22px;font-weight:700">Trường DTNT THCS và THPT Nguyễn Tất Thành</span>','left:50%;bottom:22px;transform:translateX(-50%);background:rgba(255,255,255,.94);border-radius:24px;padding:10px 34px;font-size:30px;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap','abs');
+  ['#bMenu','#bMap','#bSay','#bCap','#star','#bPrev'].forEach(function(q){$(q).style.display='none'})},{hideT:true});
+
+add('m2','Câu đố rau muống chẻ','nen',function(){
+  co(3,110,430);
+  var a=el(im('rau_thang','width:460px;display:block','Rau muống chẻ còn thẳng'),'left:470px;top:118px','abs an'),b=el(im('rau_cuon','width:460px;display:block','Rau muống chẻ cuộn tròn trong nước'),'left:470px;top:118px;transition:opacity 1.6s','abs an'),
+   l=nhan('Lúc mới chẻ: sợi rau thẳng',700,606),l2=nhan('Sau khi ngâm nước: sợi rau cuộn tròn',700,606),h=el('?','left:985px;top:190px;font-size:250px;line-height:1;font-weight:800;color:#d9651e','abs an');
+  giang('m2',[null,function(){hien(a,l)},function(){hien(b);l.remove();hien(l2);a.style.opacity=0},function(){hien(h);h.style.animation='bob 2.4s ease-in-out infinite'}])});
+
+var PHAN=['Khái niệm','Vận chuyển thụ động','Thẩm thấu','Vận chuyển chủ động','Nhờ biến dạng màng'],DAU=['m4','m7','m12','m17','m21'];
+add('m3','Nội dung bài học','nen',function(){
+  var k=el('','left:80px;top:120px;width:480px;height:470px;overflow:hidden;background:center/cover url("'+IMG('bia')+'");background-position:30% 100%;background-size:auto 130%','bang');
+  var nx=0;while(nx<5&&ST.done[nx+1])nx++;
+  var B=PHAN.concat('Luyện tập').map(function(t,i){var b=btn('<i>'+(i<5?i+1:'★')+'</i>'+t+(ST.done[i+1]?'<u>✓</u>':''),'top:'+(104+i*84)+'px;--pc:'+MAU[(i+1)%6][0],'phan an'+(i===nx?' cur':''),function(){SFX.tap();go(DAU[i]||'m24')},(i<5?'Phần '+(i+1)+': ':'')+t);return b});
+  if(nx){hien.apply(null,B);SAY=function(){play('m3_6')};play('m3_6');next(true);return}
+  giang('m3',[null].concat([0,1,2,3,4].map(function(i){return function(){hien(B[i]);SFX.pop()}}),function(){hien(B[5])}))},{hideT:false,nx:function(){for(var i=0;i<5;i++)if(!ST.done[i+1])return DAU[i];return 'm24'}});
+
+/* ================= PHẦN 1 ================= */
+add('m4','Trao đổi chất qua màng là gì?','nen',function(){
+  var s=sv();el(im('tebao','width:400px;display:block','Tế bào'),'left:440px;top:112px','abs');
+  var vao=G(s,''),ra=G(s,'');s.style.zIndex=2;hs(vao,0);hs(ra,0);
+  vao.innerHTML=[190,300,410].map(function(y){return mui(345,y,478,y+(300-y)*.25,'#2a9355',12)}).join('');ra.innerHTML=[235,385].map(function(y){return mui(806,y+(300-y)*.2,930,y,'#c8375d',12)}).join('');
+  var A=['Đường đơn','Amino acid','Nucleotide','Acid béo'].map(function(t,i){return nhan(t,220,160+i*95,'#2a9355')}),C=['CO₂','Chất thải khác'].map(function(t,i){return nhan(t,1060,225+i*165,'#c8375d')}),
+   n=el('<b>Trao đổi chất qua màng tế bào</b> là sự vận chuyển các chất ra, vào tế bào qua màng.','left:110px;top:528px;width:950px','nho an');
+  giang('m4',[function(){tw(.8,function(x){hs(vao,x);hs(ra,x)})},function(){hien.apply(null,A);hs(ra,.25)},function(){hien.apply(null,C);hs(ra,1);hs(vao,.25)},function(){hs(vao,1);hien(n)}])},{n:1});
+
+add('m5','Màng tế bào có tính chọn lọc','nen',function(){
+  el('','left:60px;top:108px;width:1160px;height:484px','bang');
+  var s=sv(),Y=350;G(s,kepMang(80,1200,Y,[[592,688]]));
+  var pr=protein(s,640,Y,'gb',18),vien=G(s,'<rect x="82" y="'+(Y-34)+'" width="500" height="68" rx="16" fill="#ffd23f" opacity=".5" stroke="#d98a00" stroke-width="4"/>');hs(vien,0);hs(pr,.35);
+  var L=G(s,''),t1=G(s,H.O2),t2=G(s,H.K),tv=mangMem(s),tt=G(s,hat('gV','',15)),on=0;[t1,t2,tt].forEach(function(g){hs(g,0)});
+  var a=bam('Lớp kép phospholipid',330,Y+118,'#cf4a36',function(){play('m5_1')}),a2=nhan('Phần giữa kị nước',330,Y,'#a86a00'),b=bam('Protein xuyên màng',640,Y+118,'#1f5fc4',function(){play('m5_2')}),
+   d=[['Qua lớp kép<br>phospholipid',330],['Qua protein<br>xuyên màng',640],['Nhờ màng<br>biến dạng',970]].map(function(q){return nhan(q[0],q[1],158)}),n=nhan('Mỗi chất có lối đi riêng: màng có tính chọn lọc',640,556,'#0f8b8d');
+  loop(function(t){if(!on)return;var x=(t-on)/3.4%1;[[t1,330],[t2,640]].forEach(function(q){hs(q[0],Math.min(1,8*Math.min(x,1-x)));dat(q[0],q[1],lai(Y-125,Y+150,x))});
+    dat(tv,0,0);tv.ve('M'+(970-34)+' '+(Y+112)+'a34 34 0 1 1 68 0a34 34 0 1 1 -68 0');hs(tv,1);hs(tt,1);dat(tt,970,Y+112)});hs(tv,0);
+  giang('m5',[null,function(){tw(.6,function(x){hs(vien,x)});hien(a,a2)},function(){tw(.5,function(x){hs(pr,lai(.35,1,x));hs(vien,1-x)});hien(b)},function(){a2.style.opacity=0;on=.01;loop(function(t){if(on===.01)on=-t});on=.0001;hien.apply(null,d);hien(n)}])},{n:1});
+
+/* ================= PHẦN 2 ================= */
+function khungMang(y,ho,tren,duoi){el('','left:60px;top:104px;width:1160px;height:494px;overflow:hidden','bang');var s=sv('<clipPath id="kc"><rect x="60" y="104" width="1160" height="494" rx="28"/></clipPath>'),g=G(s,'<rect x="60" y="104" width="1160" height="'+(y-104)+'" fill="#e3f4fb"/><rect x="60" y="'+y+'" width="1160" height="'+(598-y)+'" fill="#fdf1e6"/>'+kepMang(60,1220,y,ho));g.setAttribute('clip-path','url(#kc)');
+  if(tren)el(tren,'left:84px;top:116px;font-size:22px;font-weight:800;color:#1d6f93','abs');if(duoi)el(duoi,'left:84px;bottom:130px;font-size:22px;font-weight:800;color:#a8581a','abs');return s}
+add('m7','Xuôi chiều nồng độ','nen',function(){
+  var Y=345,s=khungMang(Y,[],'Bên ngoài tế bào','Bên trong tế bào'),R=rng(7),P=[],bd=-1;
+  for(var i=0;i<22;i++){var c=i%11,h=i/11|0;P.push({x:150+c*82+R()*26,y:168+h*62+R()*20,a:R()*6,di:i%2?(i>>1)*.42:-1,x2:165+(i>>1)*82+R()*20,y2:470+R()*80,g:G(s,H.tan)})}
+  for(i=0;i<3;i++)P.push({x:330+i*280,y:520-i%2*30,a:R()*6,di:-1,g:G(s,H.tan)});
+  var m=G(s,mui(1130,205,1130,505,'#2b6fd6',16));hs(m,0);var n=nhan('Xuôi chiều gradient nồng độ',905,452,'#2b6fd6'),n1=nhan('Nhiều chất tan',640,136),n2=nhan('Ít chất tan',640,574);
+  var atp=G(s,H.atp+'<path d="M-44 -44L44 44M44 -44L-44 44" stroke="#d5433b" stroke-width="10" stroke-linecap="round"/>');dat(atp,250,496,0,.95);hs(atp,0);var n3=nhan('Không tiêu tốn năng lượng',475,500,'#2a9355');
+  loop(function(t){if(bd===0)bd=t;P.forEach(function(p){var k=bd>0&&p.di>=0?em((t-bd-p.di)/2.6):0;dat(p.g,lai(p.x,p.x2||p.x,k)+Math.sin(t*1.3+p.a)*7,lai(p.y,p.y2||p.y,k)+Math.cos(t*1.1+p.a)*7)})});
+  giang('m7',[function(){hien(n1,n2)},function(){bd=0;hien(n);tw(.8,function(x){hs(m,x)})},function(){hien(n3);tw(.5,function(x){hs(atp,x)})}])},{n:2});
+
+add('m8','Khuếch tán đơn giản','nen',function(){
+  var Y=340,s=khungMang(Y,[],'Bên ngoài tế bào','Bên trong tế bào'),A=0,B=0,T=0;
+  var O=[150,300,450,600].map(function(x,i){var g=G(s,i%2?H.CO2:H.O2);return{g:g,x:x+20,d:i*.85}}),N=[820,960,1100].map(function(x,i){return{g:G(s,H.Na),x:x,d:i*.5}}),no=N.map(function(q){var g=G(s,'<path d="M-22 -8L-34 -18M0 -14V-30M22 -8L34 -18" stroke="#d5433b" stroke-width="6" stroke-linecap="round"/>');dat(g,q.x,Y-84);hs(g,0);return g});
+  var l1=nhan('O₂, CO₂: nhỏ, không phân cực',480,136),l2=nhan('Na⁺: tích điện, bị chặn lại',960,136),l3=nhan('Khuếch tán đơn giản: đi thẳng qua lớp kép phospholipid',640,566,'#2b6fd6');
+  loop(function(t){T=t;O.forEach(function(q){var k=A?((t-A-q.d)/3.6):-1;k=k<0?0:k%1;hs(q.g,A?Math.min(1,10*(1-k)):1);dat(q.g,q.x+Math.sin(t*2+q.d)*5,lai(200,520,k))});
+    N.forEach(function(q,i){var k=B?((t-B-q.d)/1.9):-1;k=k<0?0:k%1;var h=Math.abs(Math.sin(k*Math.PI)),y=lai(200,Y-88,Math.pow(h,.8));dat(q.g,q.x,B?y:200+Math.sin(t*2+i)*4);hs(no[i],h>.93?1:0)})});
+  giang('m8',[null,function(){A=T;hien(l1)},function(){B=T;hien(l2)},function(){hien(l3)}])},{n:2});
+
+add('m9','Khuếch tán tăng cường','nen',function(){
+  var Y=345,s=khungMang(Y,[[222,318],[566,674],[944,1036]],'Bên ngoài tế bào','Bên trong tế bào'),T=0,A=0,B=0,C=0,D=0;
+  var ion=[0,1,2,3].map(function(i){return G(s,H.K)}),glu=G(s,H.glu),glu2=[0,1,2].map(function(i){return G(s,H.glu)}),nc=[];for(var i=0;i<16;i++)nc.push(G(s,H.W));
+  var k=protein(s,270,Y,'gb',22),m=protein(s,620,Y,'gca',24),q=protein(s,990,Y,'gb',13);[k,m,q].forEach(function(g){hs(g,.4)});s.appendChild(glu);
+  var R=rng(3),l=[bam('Protein kênh',270,472,'#1f5fc4',function(){A=T;play('m9_1')}),bam('Protein mang',620,472,'#138071',function(){B=T;play('m9_2')}),bam('Kênh aquaporin',990,472,'#1f5fc4',function(){C=T;play('m9_3')})],e=[nhan('ion đi qua ống',270,522),nhan('đổi cấu hình để chuyển chất',620,522),nhan('3 tỉ phân tử nước/giây',990,522)];
+  hs(s.appendChild(glu),1);
+  loop(function(t){T=t;ion.forEach(function(g,i){var v=A?((t-A)/3.6+i*.25)%1:-1;if(v<0){dat(g,210+i*40,188+Math.sin(t*2+i)*5+(i%2)*26)}else{dat(g,270+(v<.25?lai((i%2?-50:50),0,em(v*4)):v>.8?lai(0,i%2?40:-40,em((v-.8)*5)):0),lai(175,455,v));hs(g,Math.min(1,12*Math.min(v,1-v)))}});
+    glu2.forEach(function(g,i){dat(g,540+i*80,170+Math.sin(t*1.7+i)*5)});
+    var v=B?(t-B)/4.2%1:0;if(!B){m.mo(1);dat(glu,620,228);}else{var o=v<.35?1:v<.55?lai(1,-1,em((v-.35)/.2)):v<.85?-1:lai(-1,1,em((v-.85)/.15));m.mo(o);dat(glu,620,v<.3?lai(215,Y-14,em(v/.3)):v<.55?Y-14:lai(Y-14,452,em((v-.55)/.3)));hs(glu,v>.86?0:Math.min(1,v*10))}
+    nc.forEach(function(g,i){var w=((C?(t-C)*.75:t*.02)+i/16)%1;if(!C){dat(g,900+(i%8)*26,165+(i>>3)*34+Math.sin(t*2+i)*4);return}dat(g,990+(w<.25?lai((i%5-2)*34,0,em(w*4)):w>.75?lai(0,(i%5-2)*34,em((w-.75)*4)):0),lai(160,462,w));hs(g,Math.min(1,12*Math.min(w,1-w)))})});
+  function sang(g){tw(.5,function(x){hs(g,lai(.4,1,x))})}
+  giang('m9',[function(){setTimeout(function(){if(m.isConnected)[k,m,q].forEach(function(g){hs(g,.75)})},3500)},function(){sang(k);A=T;hien(l[0],e[0])},function(){sang(m);B=T;hien(l[1],e[1])},function(){sang(q);C=T;hien(l[2],e[2])}])},{n:2});
+
+add('m10','Khi mọi kênh đều bận','nen',function(){
+  el('','left:60px;top:104px;width:566px;height:330px','bang');el('','left:654px;top:104px;width:566px;height:330px','bang');el('','left:60px;top:448px;width:1160px;height:158px','bang');
+  function tr(x,t){return '<path d="M'+x+' 168V384H'+(x+440)+'" fill="none" stroke="#16344a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="'+(x+440)+'" y="416" font-size="20" text-anchor="end" fill="#3f5a6c">Chênh lệch nồng độ</text><text transform="translate('+(x-16)+' 276) rotate(-90)" font-size="20" text-anchor="middle" fill="#3f5a6c">Tốc độ</text><text x="'+(x+215)+'" y="144" font-size="26" text-anchor="middle" fill="#16344a">'+t+'</text>'}
+  var s=sv(tr(124,'Khuếch tán đơn giản')+tr(718,'Khuếch tán tăng cường')),x=0,cham=false,f2=function(v){return v<.62?Math.sin(v/.62*Math.PI/2):1},W=420,Hh=196;
+  function dg(x0,f,den){var d='M'+x0+' 384';for(var i=1;i<=60;i++){var v=den*i/60;d+='L'+(x0+v*W).toFixed(1)+' '+(384-f(v)*Hh).toFixed(1)}return d}
+  var d1=G(s,'<path fill="none" stroke="#2b6fd6" stroke-width="8" stroke-linecap="round"/><circle r="13" fill="#ffb400" stroke="#fff" stroke-width="4"/>'),d2=G(s,'<path fill="none" stroke="#d9651e" stroke-width="8" stroke-linecap="round"/><circle r="13" fill="#ffb400" stroke="#fff" stroke-width="4"/>'),bh=nhan('Bão hoà kênh',1040,222,'#d9651e');
+  var K=[];for(var i=0;i<6;i++){var g=G(s,'<rect x="-34" y="-34" width="26" height="68" rx="12" fill="url(#gb)"/><rect x="8" y="-34" width="26" height="68" rx="12" fill="url(#gb)"/><circle cy="-46" r="0"/><circle class="d" cx="0" cy="0" r="13" fill="#c6d3da" stroke="#fff" stroke-width="3"/>');dat(g,730+i*82,530);K.push(g)}
+  var tb=el('','left:690px;top:568px;width:490px;text-align:center;font-weight:800;font-size:22px','abs');
+  el('Kéo để tăng chênh lệch nồng độ','left:84px;top:462px;width:540px;text-align:center;font-weight:800;font-size:25px','abs');
+  var r=el('<input type="range" class="tr" min="0" max="100" value="0" aria-label="Chênh lệch nồng độ" style="left:120px;top:530px;width:470px">','').querySelector('input')||stage.querySelector('input');
+  function ve(v){x=v;r.value=v*100;[[d1,124,function(a){return a},0],[d2,718,f2,1]].forEach(function(q){q[0].children[0].setAttribute('d',dg(q[1],q[2],v));q[0].children[1].setAttribute('cx',q[1]+v*W);q[0].children[1].setAttribute('cy',384-q[2](v)*Hh)});
+    var b=Math.round(f2(v)*6);K.forEach(function(g,i){g.querySelector('.d').setAttribute('fill',i<b?'#ff4d3d':'#c6d3da')});tb.textContent=b===6?'Tất cả protein vận chuyển đều đang bận':'Protein đang bận: '+b+'/6';if(v>=.62)hien(bh);bh.style.opacity=v>=.62?1:0}
+  r.addEventListener('input',function(){cham=true;ve(r.value/100)});ve(0);
+  function den(v,d){var a=x;if(cham)return;tw(d,function(k){if(!cham)ve(lai(a,v,em(k)))})}
+  giang('m10',[function(){den(.2,2.5)},function(){den(.5,2.5)},function(){den(.85,4)},function(){den(1,3);hien(bh)}])},{n:2});
+
+/* ================= PHẦN 3 ================= */
+add('m12','Thẩm thấu là gì?','nen',function(){
+  el('','left:262px;top:100px;width:756px;height:410px','bang');
+  var s=sv(),R=rng(12),T=0,A=0,h=0,nuoc=G(s,''),vo=G(s,'<path d="M330 128V470Q330 488 348 488H932Q950 488 950 470V128" fill="none" stroke="#8fb6c6" stroke-width="10" stroke-linecap="round"/><path d="M640 128V484" stroke="#cf4a36" stroke-width="10" stroke-dasharray="16 11"/>');
+  var C=[],W=[];for(var i=0;i<5;i++)C.push([G(s,H.tan),370+(i*53)%230,330+R()*120,R()*6]);for(i=0;i<20;i++)C.push([G(s,H.tan),672+(i%5)*55+R()*14,305+(i/5|0)*44+R()*8,R()*6]);
+  for(i=0;i<30;i++)W.push({g:G(s,H.W),x:360+(i%6)*45+R()*12,y:300+(i/6|0)*36+R()*10,a:R()*6,d:i<14?i*.45:-1,x2:680+R()*240,y2:250+R()*200});
+  for(i=0;i<12;i++)W.push({g:G(s,H.W),x:690+(i%6)*44,y:318+(i/6|0)*80+R()*20,a:R()*6,d:-1});
+  s.appendChild(vo);var m=G(s,mui(540,160,745,160,'#1f7fc0',16)+'<text x="635" y="140" font-size="25" text-anchor="middle" fill="#1f7fc0" stroke="#fff" stroke-width="6" paint-order="stroke">Nước</text>');hs(m,0);
+  loop(function(t){T=t;h=A?em((t-A)/7):0;var a=265+h*36,b=265-h*36;nuoc.innerHTML='<path d="M335 '+a+'H640V484H348Q335 484 335 470Z" fill="#bfe6fa" opacity=".8"/><path d="M640 '+b+'H945V470Q945 484 932 484H640Z" fill="#bfe6fa" opacity=".8"/>';
+    C.forEach(function(c){dat(c[0],c[1]+Math.sin(t+c[3])*5,c[2]+Math.cos(t*1.2+c[3])*5)});
+    W.forEach(function(w){var k=A&&w.d>=0?em((t-A-w.d)/2):0,y=lai(Math.max(w.y,a+14),Math.max(w.y2||w.y,b+14),k);dat(w.g,lai(w.x,w.x2||w.x,k)+Math.sin(t*1.5+w.a)*6,y+Math.cos(t*1.3+w.a)*4)})});
+  var l1=nhan('Nồng độ chất tan<br>thấp',128,250),l2=nhan('Nồng độ chất tan<br>cao',1152,250),n=el('<b>Thẩm thấu</b> là sự khuếch tán của các phân tử nước qua màng tế bào.','left:150px;top:526px;width:910px;text-align:center;font-size:27px;padding:16px 12px','nho an');
+  el('<span style="color:#b33c6f">●</span> chất tan<br><span style="color:#1f7fc0">●</span> nước','left:50px;top:420px;font-weight:800;font-size:24px','abs');
+  giang('m12',[null,function(){hien(l1,l2)},function(){A=T;tw(.6,function(x){hs(m,x)})},function(){hien(n)}])},{n:3});
+
+/* ba cốc hồng cầu: kieu 0 ưu, 1 đẳng, 2 nhược */
+var HC=['hc_co','hc_thuong','hc_phong'],CX=[235,640,1045],SD=[26,13,4];
+function coc(s,i,x,y){var R=rng(40+i),h='<path d="M'+(x-150)+' '+(y+44)+'V'+(y+272)+'Q'+(x-150)+' '+(y+300)+' '+(x-122)+' '+(y+300)+'H'+(x+122)+'Q'+(x+150)+' '+(y+300)+' '+(x+150)+' '+(y+272)+'V'+(y+44)+'Z" fill="#cdeafb"/><path d="M'+(x-152)+' '+y+'V'+(y+272)+'Q'+(x-152)+' '+(y+302)+' '+(x-122)+' '+(y+302)+'H'+(x+122)+'Q'+(x+152)+' '+(y+302)+' '+(x+152)+' '+(y+272)+'V'+y+'" fill="none" stroke="#8fb6c6" stroke-width="8" stroke-linecap="round"/>',n=0,z=0;
+  while(n<SD[i]&&z++<900){var a=x-132+R()*264,b=y+62+R()*222;if(Math.hypot(a-x,b-(y+175))<98)continue;h+='<g transform="translate('+a.toFixed(0)+' '+b.toFixed(0)+') scale(.62)">'+H.tan+'</g>';n++}return G(s,h)}
+function muiNuoc(s,i,x,y){var h='';[-1,1].forEach(function(d){if(i===0)h+=mui(x+d*62,y,x+d*112,y,'#1f7fc0',10);if(i===2)h+=mui(x+d*136,y,x+d*92,y,'#1f7fc0',10);if(i===1)h+=mui(x+d*72,y-16,x+d*112,y-16,'#1f7fc0',9)+mui(x+d*124,y+16,x+d*84,y+16,'#1f7fc0',9)});return G(s,h)}
+add('m13','Hồng cầu trong ba môi trường','nen',function(){
+  var s=sv(),TN=['Ưu trương','Đẳng trương','Nhược trương'],KQ=['Nước đi ra, hồng cầu co lại','Nước ra, vào bằng nhau','Nước đi vào, phồng, có thể vỡ'],X=[0,1,2].map(function(i){
+    var g=coc(s,i,CX[i],178);hs(g,.45);var a=el(im('hc_thuong','width:130px;display:block','Hồng cầu'),'left:'+(CX[i]-65)+'px;top:294px;transition:opacity 1.5s,transform 1.5s','abs'),b=el(im(HC[i],'width:'+[92,130,168][i]+'px;display:block','Hồng cầu sau đó'),'left:'+(CX[i]-[46,65,84][i])+'px;top:'+(353-[48,59,84][i])+'px;opacity:0;transition:opacity 1.5s,transform 1.5s;transform:scale('+[1.35,1,.75][i]+')','abs'),m=muiNuoc(s,i,CX[i],353);hs(m,0);
+    var l=bam(TN[i],CX[i],140,MAU[3][0],function(){chay(i);play('m13_'+(i+1))}),k=nhan(KQ[i],CX[i],520);k.style.fontSize='23px';return{g:g,a:a,b:b,m:m,l:l,k:k}});
+  s.style.zIndex=0;
+  function chay(i){var q=X[i];hs(q.g,1);q.a.style.transition=q.b.style.transition='none';q.a.style.opacity=1;q.b.style.opacity=0;q.b.style.transform='scale('+[1.35,1,.75][i]+')';void q.b.offsetWidth;q.a.style.transition=q.b.style.transition='opacity 1.5s,transform 1.5s';hs(q.m,1);hien(q.l,q.k);setTimeout(function(){if(q.a.isConnected){if(i!==1){q.a.style.opacity=0;q.b.style.opacity=1}q.b.style.transform='none'}},900)}
+  el('Chấm hồng là chất tan. Em bấm tên môi trường để xem lại.','left:0;right:0;top:554px;text-align:center;font-size:23px;font-weight:700','abs');
+  giang('m13',[null,function(){chay(0)},function(){chay(1)},function(){chay(2)}])},{n:3});
+
+function teBaoTV(s,x,y){var g=G(s,'<rect x="-165" y="-130" width="330" height="260" rx="26" fill="#eaf7d8"/><path class="nc"/><g class="nb"><ellipse class="kb" fill="#cfeaff" stroke="#7fbfe6" stroke-width="4"/><circle class="nh" r="26" fill="url(#gK)"/><ellipse class="lu" rx="20" ry="12" fill="url(#gG)"/><ellipse class="lu" rx="20" ry="12" fill="url(#gG)"/><ellipse class="lu" rx="20" ry="12" fill="url(#gG)"/></g><rect class="th" x="-165" y="-130" width="330" height="260" rx="26" fill="none" stroke="#c9a227" stroke-width="18"/>');dat(g,x,y);
+  var nc=g.querySelector('.nc'),kb=g.querySelector('.kb'),L=g.querySelectorAll('.lu'),nh=g.querySelector('.nh');nc.setAttribute('fill','#c9ebae');nc.setAttribute('stroke','#f4745c');nc.setAttribute('stroke-width','7');
+  g.ve=function(c){/* c 0 bình thường, 1 co nguyên sinh, -1 trương nước */var w=152-Math.max(0,c)*58,h=117-Math.max(0,c)*42,l=Math.max(0,c)*22,d='M';for(var i=0;i<48;i++){var a=i/48*2*Math.PI,ca=Math.cos(a),sa=Math.sin(a),e=.28+Math.max(0,c)*.3,px=w*Math.sign(ca)*Math.pow(Math.abs(ca),e),py=h*Math.sign(sa)*Math.pow(Math.abs(sa),e),k=1-l/150*(.5+.5*Math.cos(6*a));d+=(i?'L':'')+(px*k).toFixed(1)+' '+(py*k).toFixed(1)}nc.setAttribute('d',d+'Z');
+    var v=1-Math.max(0,c)*.5+Math.max(0,-c)*.16;kb.setAttribute('cx',18*(1-c*.3));kb.setAttribute('rx',82*v);kb.setAttribute('ry',64*v);nh.setAttribute('cx',-112+Math.max(0,c)*50);nh.setAttribute('cy',52-Math.max(0,c)*22);[[-100,-70],[70,-94],[108,78]].forEach(function(q,i){var z=1-Math.max(0,c)*.44;L[i].setAttribute('cx',q[0]*z);L[i].setAttribute('cy',q[1]*z)})};g.ve(0);return g}
+add('m14','Tế bào thực vật thì sao?','nen',function(){
+  el('','left:50px;top:100px;width:580px;height:500px','bang');el('','left:650px;top:100px;width:580px;height:500px','bang');
+  var s=sv(),a=teBaoTV(s,270,330),b=teBaoTV(s,845,330),mv=G(s,mui(38+20,250,98,270,'#1f7fc0',12)+mui(270,148,270,192,'#1f7fc0',12)+mui(482,390,442,380,'#1f7fc0',12)),mr=G(s,mui(790,300,668,276,'#1f7fc0',12)+mui(845,262,845,176,'#1f7fc0',12)+mui(905,370,1032,396,'#1f7fc0',12));hs(mv,0);hs(mr,0);
+  var w=nhan('Thành tế bào',270,500,'#a07f10'),w2=nhan('Thành tế bào',845,500,'#a07f10'),n1=nhan('Môi trường nhược trương',340,130,'#2a9355'),n2=nhan('Môi trường ưu trương',940,130,'#2a9355'),k1=nhan('Trương nước, không vỡ',340,562),k2=nhan('Co nguyên sinh',940,562),
+   p1=el(im('tuoi','height:230px;display:block','Cây rau tươi'),'left:452px;top:300px;z-index:3','abs an'),p2=el(im('heo','height:180px;display:block','Cây rau héo'),'left:1034px;top:356px;z-index:3','abs an');
+  [[a,w],[b,w2]].forEach(function(q){q[0].querySelector('.th').setAttribute('stroke','#c9a227')});
+  giang('m14',[function(){hien(w,w2);[a,b].forEach(function(g){var t=g.querySelector('.th');tw(2,function(x){t.setAttribute('stroke-width',18+8*Math.sin(x*Math.PI*3)*(1-x))})})},
+    function(){hien(n1,k1);hs(mv,1);w.style.opacity=0;tw(2.5,function(x){a.ve(-em(x))})},function(){hien(n2,k2);hs(mr,1);w2.style.opacity=0;tw(5,function(x){b.ve(em(x))})},function(){hs(mv,0);hs(mr,0);hien(p1,p2)}])},{n:3});
+
+add('m15','Giải đáp sợi rau muống','nen',function(){
+  el('','left:60px;top:104px;width:1160px;height:494px','bang');
+  var s=sv(),N=14,g=G(s,''),L=760,cong=0,pl=0;
+  /* sợi rau: uốn quanh tâm ở phía dưới; mặt trong (trắng) ở phía ngoài cung vì dài ra, mặt ngoài có cutin nằm phía trong cung */
+  function diem(u,v){if(cong<.01)return[640+u,330-v];var R=L/cong,a=u/R;return[640+(R+v)*Math.sin(a),330+Math.min(R,420)*0+R-(R+v)*Math.cos(a)-yy()]}
+  function yy(){return cong*12}
+  function o(u0,u1,v0,v1,f,st,w){var d='',i,q,k=Math.max(6,Math.ceil((u1-u0)/12));for(i=0;i<=k;i++){q=diem(lai(u0,u1,i/k),v1);d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}for(i=k;i>=0;i--){q=diem(lai(u0,u1,i/k),v0);d+='L'+q[0].toFixed(1)+' '+q[1].toFixed(1)}return '<path d="'+d+'Z" fill="'+f+'" stroke="'+st+'" stroke-width="'+(w||3)+'" stroke-linejoin="round"/>'}
+  function ve(){var h='',w=L/N,t=46*(1+pl*.45),i;for(i=0;i<N;i++){var a=-L/2+i*w;h+=o(a,a+w,0,t,'#f7f6e4','#c9c79a')+o(a,a+w,-40,0,'#8ccf6a','#4f9a3a')}h+=o(-L/2,L/2,-50,-40,'#1f6b2b','#1f6b2b',2);g.innerHTML=h}ve();
+  var la=nhan('Mặt trong: không có cutin, nước vào dễ',640,190),lb=nhan('Mặt ngoài: có lớp cutin, khó thấm nước',640,480,'#1f6b2b'),m=G(s,[-300,-180,-60,60,180,300].map(function(x){return mui(640+x,222,640+x,262,'#1f7fc0',12)}).join('')),n=nhan('Nước vào nhiều, tế bào mặt trong trương to',640,190,'#1f7fc0'),z=nhan('Mặt trong dài ra, mặt ngoài ít dãn: sợi rau cuộn tròn',640,566,'#d9651e'),r=el(im('rau_cuon','width:280px;display:block','Bát rau muống đã cuộn'),'left:910px;top:200px','abs an');hs(m,0);
+  giang('m15',[null,function(){hien(la,lb)},function(){la.style.opacity=0;hien(n);hs(m,1);tw(3,function(x){pl=em(x);ve()})},function(){hs(m,0);n.style.opacity=0;lb.style.opacity=0;tw(4,function(x){cong=5.4*em(x);dat(g,lai(0,-144,em(x)),lai(0,-10,em(x)),0,lai(1,.85,em(x)));ve()}).then(function(){hien(r)});hien(z)}])},{n:3});
+
+/* ================= PHẦN 4 ================= */
+add('m17','Đi ngược dòng','nen',function(){
+  var Y=345,s=khungMang(Y,[[582,698]],'Nồng độ cao','Nồng độ thấp'),R=rng(5),T=0,A=0,C=[],D=[];
+  for(var i=0;i<22;i++)C.push([G(s,H.tan),[140,800][i%2]+(i>>1)%6*62+R()*18,172+(i/12|0)*56+R()*14,R()*6]);for(i=0;i<4;i++)C.push([G(s,H.tan),[260,380,880,980][i],500+R()*40,R()*6]);
+  for(i=0;i<3;i++)D.push(G(s,H.tan));var p=protein(s,640,Y,'gpu',24);hs(p,.45);D.forEach(function(d){s.appendChild(d)});
+  var m=G(s,mui(770,500,770,190,'#d9651e',16)),atp=G(s,H.atp),B=0;hs(m,0);hs(atp,.22);dat(atp,500,490,0,1.15);
+  var l=nhan('Ngược chiều gradient nồng độ',985,452,'#d9651e'),l2=nhan('Tiêu tốn năng lượng',420,566,'#b9770a'),l3=nhan('Protein hoạt động như chiếc bơm',820,566,'#b04c10');
+  loop(function(t){T=t;C.forEach(function(c){dat(c[0],c[1]+Math.sin(t+c[3])*6,c[2]+Math.cos(t*1.2+c[3])*6)});
+    D.forEach(function(d,i){if(!A){dat(d,600+i*40,500+Math.sin(t*2+i)*5);return}var v=((t-A)/5.4+i/3)%1;dat(d,640,v<.3?lai(520,Y+22,em(v/.3)):v<.5?Y+22-20*em((v-.3)/.2):lai(Y+2,165,em((v-.5)/.4)));hs(d,v>.9?10*(1-v):Math.min(1,v*10));});
+    if(A){var w=((t-A)/5.4*3)%1;p.mo(w<.45?-1:w<.6?lai(-1,1,em((w-.45)/.15)):w<.88?1:lai(1,-1,em((w-.88)/.12)))}else p.mo(-1);
+    if(B)dat(atp,500,490,0,1.15+Math.sin(t*5)*.07)});
+  giang('m17',[function(){A=T;hien(l);tw(.8,function(x){hs(m,x)})},function(){B=1;hs(atp,1);hien(l2)},function(){tw(.5,function(x){hs(p,lai(.45,1,x))});hien(l3)}])},{n:4});
+
+add('m18','Bơm Na – K','nen',function(){
+  var Y=345,s=khungMang(Y,[[568,712]],'Ngoài tế bào: nhiều Na⁺','Trong tế bào: nhiều K⁺'),R=rng(18),nen=[],i;
+  function dam(h,n,y0,y1){for(var i=0;i<n;i++){var g=G(s,h),x=(i%2?110:790)+((i>>1)*73+(n<5?38:0)+R()*18)%380;nen.push([g,x,lai(y0,y1,R()),R()*6]);hs(g,0)}}
+  dam(H.Na,16,160,255);dam(H.K,3,170,240);dam(H.K,16,440,520);dam(H.Na,3,450,520);
+  var p=protein(s,640,Y,'gpu',38),na=[-26,0,26].map(function(){return G(s,H.Na)}),k=[-20,20].map(function(){return G(s,H.K)}),atp=G(s,H.atp),adp=G(s,'<rect x="-44" y="-22" width="88" height="44" rx="22" fill="#c9d4db"/><text y="8" text-anchor="middle" font-size="22" fill="#3f5a6c">ADP</text>');
+  var T=0,V=1,ph=0,chay=0,den=0,l1=nhan('Bơm Na – K',640,134,'#b04c10'),l2=nhan('3 Na⁺ ra ngoài',335,345,'#a8650a'),l3=nhan('2 K⁺ vào trong',945,345,'#5b33a0');
+  function ve(c){/* c 0..1: 0-.5 đưa Na+ ra, .5-1 đưa K+ vào */
+    var o=c<.2?-1:c<.3?lai(-1,1,em((c-.2)/.1)):c<.72?1:c<.82?lai(1,-1,em((c-.72)/.1)):-1;p.mo(o);
+    na.forEach(function(g,i){var d=(i-1)*25,x,y;if(c<.16){var a=em(c/.16);x=640+lai((i-1)*64,d,a);y=lai(500,Y+(i===1?-16:10),a)}else if(c<.32){x=640+d;y=Y+(i===1?-16:10)}else{a=em((c-.32)/.16);x=640+lai(d,(i-1)*78,a);y=lai(Y+(i===1?-16:10),182+(i===1?-10:10),a)}dat(g,x,y);hs(g,c>.9?10*(1-c):Math.min(1,c*20+.2))});
+    k.forEach(function(g,i){var s2=i?1:-1,x,y,a;if(c<.52){x=640+s2*130;y=222;}else if(c<.68){a=em((c-.52)/.16);x=640+lai(s2*130,s2*20,a);y=lai(222,Y-6,a)}else if(c<.82){x=640+s2*20;y=Y-6}else{a=em((c-.82)/.15);x=640+lai(s2*20,s2*66,a);y=lai(Y-6,498,a)}dat(g,x,y);hs(g,c<.5?c*2:1)});
+    dat(atp,c<.16?lai(480,545,em(c/.16)):545,c<.16?lai(480,440,em(c/.16)):440,0,.85);hs(atp,c<.2?1:0);dat(adp,lai(545,470,em((c-.2)/.2)),lai(440,500,em((c-.2)/.2)));hs(adp,c<.2?0:c>.6?0:1)}
+  ve(0);[].concat(na,k,atp).forEach(function(g){hs(g,0)});
+  var lt=0;loop(function(t){var d=Math.min(.1,t-lt);lt=t;T=t;nen.forEach(function(q){dat(q[0],q[1]+Math.sin(t+q[3])*6,q[2]+Math.cos(t*1.2+q[3])*6)});if(chay){ph+=d/9*V;if(den&&ph>den){ph=den}if(ph>1)ph-=1;ve(ph)}});
+  var b=btn('Chạy chậm','left:1010px;top:112px;height:48px;font-size:23px;z-index:3','tool',function(){SFX.tap();chay=1;den=0;V=V===1?.4:1;if(V<1)ph=0;b.textContent=V<1?'Chạy thường':'Chạy chậm';hien(l2,l3)});
+  giang('m18',[function(){hien(l1)},function(){tw(1,function(x){nen.forEach(function(q){hs(q[0],x)})})},function(){chay=1;ph=0;den=.5;hien(l2)},function(){den=0;ph=Math.max(ph,.5);hien(l3)}])},{n:4});
+
+add('m19','Bơm quan trọng thế nào?','nen',function(){
+  var D=[['nguoi','Lúc nghỉ ngơi','40%','năng lượng của các tế bào trong cơ thể'],['than','Tế bào thận','tới 90%','năng lượng, đưa glucose, amino acid trở lại máu'],['daday','Niêm mạc dạ dày','H⁺, Cl⁻','được bơm vào lòng dạ dày, giúp tiêu hoá']],E=D.map(function(d,i){var e=btn('<div><section class="tr"><span style="font-size:120px;line-height:1">?</span>'+d[1]+'</section><section class="sau">'+im(d[0],'height:190px;max-width:270px;object-fit:contain',d[1])+'<b style="font-size:26px">'+d[1]+'</b><b style="font-size:50px;line-height:1.05;color:var(--c2)">'+d[2]+'</b><span style="font-size:23px;font-weight:700;line-height:1.2">'+d[3]+'</span></section></div>','left:'+(105+i*370)+'px;top:134px','lat',function(){SFX.tap();e.classList.toggle('mo')},d[1]);return e});
+  giang('m19',[null].concat(E.map(function(e){return function(){SFX.pop();e.classList.add('mo')}})))},{n:4});
+
+/* ================= PHẦN 5 ================= */
+add('m21','Thực bào và ẩm bào','nen',function(){
+  el('','left:60px;top:104px;width:1160px;height:494px','bang');
+  var s=sv('<clipPath id="k1"><rect x="74" y="110" width="300" height="480"/></clipPath><clipPath id="k2"><rect x="400" y="110" width="440" height="480"/></clipPath><clipPath id="k3"><rect x="866" y="110" width="340" height="480"/></clipPath><path d="M387 120V580M853 120V580" stroke="#c9dde3" stroke-width="4" stroke-dasharray="4 12" stroke-linecap="round"/>'),Y=255,T=0,A=0,B=0;
+  function vung(i){var g=G(s,'');g.setAttribute('clip-path','url(#k'+i+')');return g}
+  var g1=vung(1),m1=mangMem(g1);m1.ve('M60 '+Y+'H178M270 '+Y+'H390');var pk=protein(g1,224,Y,'gb',13);pk.setAttribute('transform','translate(224 '+Y+') scale(.62)');var pro=G(g1,'<path d="M-44 6C-58 -22 -30 -46 -8 -36C10 -56 48 -40 42 -12C62 6 40 42 12 34C-8 52 -40 38 -44 6Z" fill="url(#gP)" stroke="#a83468" stroke-width="3"/><path d="M-24 2Q-6 -24 8 -2T30 4M-14 18Q4 8 16 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>');
+  var g2=vung(2),vk='<g transform="rotate(-24)"><rect x="-42" y="-17" width="84" height="34" rx="17" fill="url(#gV)" stroke="#17652c" stroke-width="3"/><path d="M-20 -5H14M-6 6H24" stroke="#d8ffe0" stroke-width="4" stroke-linecap="round"/></g>',n2=nhapBao(g2,390,850,620,Y,58,vk,130),g3=vung(3),gi='<circle r="24" fill="#9fdcff" opacity=".8"/>'+[[-9,-8],[9,-4],[-4,10],[11,10]].map(function(q){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="5.500" fill="#e56a9c"/>'}).join(''),n3=nhapBao(g3,856,1216,1036,Y,36,gi,120);
+  hs(g2,.35);hs(g3,.35);n2(0);n3(0);
+  loop(function(t){T=t;var x=t/2.4%1;dat(pro,224,lai(150,Y-88,Math.abs(Math.sin(x*Math.PI))));if(A)n2(Math.min(1,(t-A)/6%1.35));if(B)n3(Math.min(1,(t-B)/5%1.35))});
+  var l=[nhan('Chất quá lớn,<br>không qua được protein',224,410),bam('Thực bào',490,150,MAU[5][0],function(){A=T;play('m21_1')}),bam('Ẩm bào',935,150,MAU[5][0],function(){B=T;play('m21_2')}),nhan('Bạch cầu “nuốt” vi khuẩn',620,566),nhan('Lấy giọt dịch có chất tan',1036,566)];l[0].style.fontSize='22px';l[3].style.fontSize=l[4].style.fontSize='23px';
+  var bc=el(im('bachcau','width:190px;display:block','Bạch cầu vươn ra bao lấy vi khuẩn'),'left:640px;top:114px','abs an');
+  giang('m21',[function(){hien(l[0])},function(){hs(g2,1);A=T;hien(l[1],l[3],bc)},function(){hs(g3,1);B=T;hien(l[2],l[4])}])},{n:5});
+
+add('m22','Chọn hàng và xuất hàng','nen',function(){
+  el('','left:60px;top:104px;width:566px;height:494px','bang');el('','left:654px;top:104px;width:566px;height:494px','bang');
+  var s=sv('<clipPath id="k1"><rect x="66" y="110" width="554" height="480"/></clipPath><clipPath id="k2"><rect x="660" y="110" width="554" height="480"/></clipPath>'),Y=270,T=0,A=0,B=0,g1=G(s,''),g2=G(s,'');g1.setAttribute('clip-path','url(#k1)');g2.setAttribute('clip-path','url(#k2)');
+  var tt='<path d="M0 30V8M0 8L-13 -8M0 8L13 -8" stroke="#5b33a0" stroke-width="8" stroke-linecap="round" fill="none"/>',ldl='<circle r="21" fill="url(#gN)" stroke="#a86a00" stroke-width="3"/><circle cx="-6" cy="-5" r="5" fill="#fff6d6"/><circle cx="7" cy="3" r="5" fill="#fff6d6"/><circle cx="-3" cy="9" r="4" fill="#fff6d6"/>',
+   n1=nhapBao(g1,56,640,343,Y,52,ldl,120);[[-170],[170]].forEach(function(q){dat(G(g1,tt),343+q[0],Y-38)});var tg=G(g1,tt);
+  var sua=[[-14,-10],[12,-12],[0,12],[-18,12],[18,10]],ps=sua.map(function(){return G(g2,hat('gP','',8.5))}),n2=nhapBao(g2,650,1230,937,Y,46,'',120);ps.forEach(function(p){g2.appendChild(p)});hs(g2,.35);n1(0);
+  function xuat(t){/* túi đi lên, hoà màng, đẩy protein ra */var c=1-Math.min(1,t/.72);n2(c,1);var q=em((c-.66)/.34),p=em(c/.62),cy=c<.64?Y+p*108-46:Y+62+q*120,ra=em((t-.5)/.4);ps.forEach(function(g,i){dat(g,937+lai(sua[i][0],(i-2)*52,ra),lai(cy+sua[i][1],Y-78-(i%2)*36,ra))})}xuat(0);
+  loop(function(t){T=t;var c=A?Math.min(1,(t-A)/6.5%1.3):0,u=c<.12?em(c/.12):1;n1(c<.12?0:(c-.12)/.88);var p=em((c-.12)/.88/.62),q=em(((c-.12)/.88-.66)/.34),cc=c<.12?0:(c-.12)/.88,yy=cc<.64?Y+p*120-12:Y+68+q*120+40;dat(tg,343,cc<=0?Y-38:yy-0);hs(tg,cc<.05?1:.0);if(B)xuat(Math.min(1,(t-B)/5.5%1.3))});
+  var l=[bam('Nhập bào nhờ thụ thể',343,142,MAU[5][0],function(){A=T;play('m22_0')}),nhan('Lipoprotein gắn vào thụ thể, túi đi vào',343,560),bam('Xuất bào',937,142,MAU[5][0],function(){B=T;play('m22_1')}),nhan('Túi hoà vào màng, đẩy protein sữa ra',937,560)];l[1].style.fontSize=l[3].style.fontSize='23px';
+  var e=[130,1150].map(function(x){var g=G(s,H.atp);dat(g,x,505,0,.95);hs(g,0);return g});
+  giang('m22',[function(){A=T;hien(l[0],l[1])},function(){hs(g2,1);B=T;hien(l[2],l[3])},function(){tw(.6,function(x){e.forEach(function(g){hs(g,x)})})}])},{n:5});
+
+/* ================= CÂU THỬ NHANH VÀ LUYỆN TẬP ================= */
+cau('m6','Thử nhanh 1','q1',1,function(){el('Trao đổi chất qua màng tế bào là gì?','','hoi');
+  phuongAn('q1',['Sự phân chia màng thành hai phần bằng nhau.','Sự vận chuyển các chất ra, vào tế bào qua màng.','Sự tổng hợp các chất ở trong nhân tế bào.','Sự di chuyển của tế bào trong cơ thể.'],1,'Đáp án B. Trao đổi chất qua màng là sự vận chuyển các chất qua màng, theo cả hai chiều ra và vào.',{y:230})});
+cau('m11','Thử nhanh 2','q2',2,function(){
+  ['Đi thẳng qua lớp kép phospholipid','Cần protein xuyên màng'].forEach(function(t,i){el(t,'left:'+(112+i*540)+'px;top:112px;width:516px;text-align:center;font-weight:800;font-size:27px;color:var(--c2);z-index:3;pointer-events:none','abs')});
+  keoTha('q2',{w:150,h:68,vt:function(i){return[126+i*174,470]},ds:[['k','K⁺'],['o','O₂'],['a','Amino acid'],['n','Na⁺'],['c','CO₂'],['g','Glucose']].map(function(q){return{id:q[0],h:q[1]}}),cs:'font-size:25px;padding:0 4px;'},
+   [{x:112,y:100,w:516,h:330,max:6,cot:3,dau:70,can:3,cho:['o','c'],ten:'Cột đi thẳng qua lớp kép phospholipid'},{x:652,y:100,w:516,h:330,max:6,cot:3,dau:70,can:3,cho:['k','n','a','g'],ten:'Cột cần protein xuyên màng'}],'O₂ và CO₂ nhỏ, không phân cực nên đi thẳng qua lớp kép. Na⁺, K⁺, amino acid, glucose tích điện hoặc phân cực nên cần protein.')});
+cau('m16','Thử nhanh 3','q3',3,function(){
+  el('Cốc nào chứa dung dịch ưu trương so với hồng cầu?','','hoi');
+  var P=phuongAn('q3',['','',''],0,'Cốc A. Hồng cầu co lại vì mất nước, chứng tỏ dung dịch bên ngoài có nồng độ chất tan cao hơn.',{vt:function(i){return 'left:'+(CX[i]-172)+'px;top:164px;width:344px;height:400px;background:rgba(255,255,255,.75)'}});
+  P.forEach(function(b,i){b.setAttribute('aria-label','Cốc '+'ABC'[i]);b.firstChild.style.cssText='left:50%;top:auto;bottom:8px;margin:0 0 0 -23px'});
+  var s=sv();s.style.pointerEvents='none';s.style.zIndex=1;[0,1,2].forEach(function(i){var x=CX[i],y=190;G(s,'<path d="M'+(x-130)+' '+(y+44)+'V'+(y+272)+'Q'+(x-130)+' '+(y+300)+' '+(x-102)+' '+(y+300)+'H'+(x+102)+'Q'+(x+130)+' '+(y+300)+' '+(x+130)+' '+(y+272)+'V'+(y+44)+'Z" fill="#cdeafb"/><path d="M'+(x-132)+' '+y+'V'+(y+272)+'Q'+(x-132)+' '+(y+302)+' '+(x-102)+' '+(y+302)+'H'+(x+102)+'Q'+(x+132)+' '+(y+302)+' '+(x+132)+' '+(y+272)+'V'+y+'" fill="none" stroke="#8fb6c6" stroke-width="8" stroke-linecap="round"/>');
+    var w=[100,138,176][i];el(im(HC[i],'width:'+w+'px;display:block',['Hồng cầu co lại','Hồng cầu bình thường','Hồng cầu phồng to'][i]),'left:'+(x-w/2)+'px;top:'+(y+172-w*.48)+'px;z-index:2;pointer-events:none','abs')})});
+cau('m20','Thử nhanh 4','q4',4,function(){el('Mỗi ý sau về vận chuyển chủ động đúng hay sai?','','hoi');
+  dungSai('q4',['Cần tiêu tốn năng lượng.','Đưa chất từ nơi nồng độ cao tới nơi nồng độ thấp.','Cần có protein vận chuyển trên màng.','O₂ đi qua lớp kép phospholipid là một ví dụ.'],[true,false,true,false],'Vận chuyển chủ động đi từ nơi nồng độ thấp tới nơi nồng độ cao. O₂ qua lớp kép phospholipid là khuếch tán đơn giản.',180)});
+cau('m23','Thử nhanh 5','q5',5,function(){el('Sắp xếp các bước bạch cầu thực bào vi khuẩn','','hoi');
+  var x=[112,386,660,934];x.forEach(function(a,i){el('Bước '+(i+1),'left:'+a+'px;top:172px;width:240px;text-align:center;font-weight:800;font-size:25px;color:var(--c2)','abs');if(i<3)el('➜','left:'+(a+240)+'px;top:262px;width:34px;text-align:center;font-size:30px;font-weight:800;color:var(--c)','abs')});
+  keoTha('q5',{w:226,h:124,vt:function(i){return[119+i*274,410]},ds:[['3','Túi vận chuyển tách khỏi màng'],['1','Vi khuẩn chạm vào màng bạch cầu'],['4','Túi đi vào trong tế bào chất'],['2','Màng biến dạng, bao lấy vi khuẩn']].map(function(q){return{id:q[0],h:q[1]}}),cs:'font-size:24px;'},
+   x.map(function(a,i){return{x:a,y:210,w:240,h:138,cho:[''+(i+1)],ten:'Bước '+(i+1)}}),'Vi khuẩn chạm vào màng, màng biến dạng bao lấy vi khuẩn, túi vận chuyển tách khỏi màng, rồi túi đi vào trong tế bào chất.')});
+
+add('m24','Chốt kiến thức','nen',function(){
+  var D=[['Chiều nồng độ','Từ cao tới thấp','Từ thấp tới cao','Không phụ thuộc gradient nồng độ'],['Năng lượng','Không tiêu tốn','Tiêu tốn','Tiêu tốn'],['Thành phần của màng','Lớp kép phospholipid hoặc protein xuyên màng','Protein vận chuyển (bơm)','Cả vùng màng tạo thành túi'],['Chất được vận chuyển','Chất nhỏ: O₂, CO₂, nước, ion','Ion, glucose, amino acid','Đại phân tử, tế bào vi khuẩn, giọt dịch']],M=['',MAU[2][0],MAU[4][0],MAU[5][0]];
+  var t=document.createElement('table');t.className='bg24';t.innerHTML='<tr>'+['','Vận chuyển thụ động','Vận chuyển chủ động','Biến dạng màng'].map(function(h,i){return i?'<th class="an c'+i+'" style="background:'+M[i]+'">'+h+'</th>':'<td style="background:none"></td>'}).join('')+'</tr>'+D.map(function(r){return '<tr>'+r.map(function(c,i){return '<td class="'+(i?'an c'+i:'')+'">'+c+'</td>'}).join('')+'</tr>'}).join('');stage.appendChild(t);
+  function cot(i){return function(){SFX.pop();hien.apply(null,t.querySelectorAll('.c'+i))}}
+  giang('m24',[null,cot(1),cot(2),cot(3)])},{n:0});
+
+cau('m25','Luyện tập 1','q6',0,function(){el('Khuếch tán đơn giản và khuếch tán tăng cường giống nhau ở điểm nào?','','hoi');
+  phuongAn('q6',['Đều đi qua protein kênh trên màng.','Đều cần tế bào cung cấp ATP.','Đều đi xuôi chiều gradient nồng độ.','Đều làm màng tế bào biến dạng.'],2,'Đáp án C. Cả hai đều là vận chuyển thụ động: đi từ nơi nồng độ cao tới nơi nồng độ thấp, không tiêu tốn năng lượng.',{y:230})});
+cau('m26','Luyện tập 2','q7',0,function(){
+  var T=['Khuếch tán đơn giản','Khuếch tán tăng cường','Vận chuyển chủ động','Xuất bào'];T.forEach(function(t,i){el((i+1)+'. '+t,'left:60px;top:'+(108+i*118)+'px;width:330px;height:100px;border-radius:20px;background:var(--c);color:#fff;font-weight:800;font-size:26px;display:flex;align-items:center;padding:0 20px;line-height:1.2','abs')});
+  keoTha('q7',{w:380,h:92,vt:function(i){return[838,112+i*118]},ds:[['3','Dạ dày bơm H⁺ vào lòng dạ dày'],['4','Tế bào tuyến sữa tiết protein sữa'],['1','O₂ đi thẳng qua lớp kép phospholipid'],['2','Ion đi xuôi chiều nồng độ qua protein kênh']].map(function(q){return{id:q[0],h:q[1]}}),cs:'font-size:24px;'},
+   T.map(function(t,i){return{x:406,y:108+i*118,w:396,h:100,cho:[''+(i+1)],ten:'Ô ví dụ cho '+t}}),'Nhìn vào lối đi và năng lượng: qua lớp kép, qua kênh xuôi chiều, dùng bơm, dùng túi vận chuyển.')});
+cau('m27','Luyện tập 3','q8',0,function(){
+  el('','left:90px;top:104px;width:1100px;height:322px','bang');
+  [['Trong môi trường',120,134],[', tế bào thực vật bị',605,134],['.',1152,134],['Chất nguyên sinh cùng màng sinh chất co lại, tách khỏi thành tế bào.',120,228],['Hiện tượng này gọi là',120,322],['.',684,322]].forEach(function(q){el(q[0],'left:'+q[1]+'px;top:'+q[2]+'px;font-weight:700;font-size:31px;line-height:66px;white-space:nowrap','abs')});
+  keoTha('q8',{w:210,h:62,vt:function(i){return[92+i*220,462]},ds:[['tn','trương nước'],['ut','ưu trương'],['co','co nguyên sinh'],['nt','nhược trương'],['mn','mất nước']].map(function(q){return{id:q[0],h:q[1]}}),cs:'font-size:25px;padding:0 4px;'},
+   [{x:378,y:132,w:222,h:72,cho:['ut'],ten:'Chỗ trống 1'},{x:916,y:132,w:222,h:72,cho:['mn'],ten:'Chỗ trống 2'},{x:456,y:320,w:222,h:72,cho:['co'],ten:'Chỗ trống 3'}],'Nồng độ chất tan bên ngoài cao hơn nên nước đi ra khỏi tế bào: ưu trương, mất nước, co nguyên sinh.')});
+cau('m28','Luyện tập 4','q9',0,function(){el(im('ca','width:420px;display:block','Cá ướp muối'),'left:90px;top:230px','abs');el('Vì sao ướp muối giúp thịt, cá lâu hỏng?','','hoi');
+  phuongAn('q9',['Muối làm vi khuẩn mất nước nên khó phát triển.','Muối làm vi khuẩn hút thêm nước nên lớn nhanh.','Muối cung cấp ATP cho tế bào thịt và tế bào cá.','Muối làm các tế bào thịt, cá phân chia nhanh.'],0,'Đáp án A. Muối tạo môi trường ưu trương, nước từ tế bào vi khuẩn đi ra ngoài, vi khuẩn bị hạn chế sinh trưởng.',{vt:function(i){return 'left:550px;top:'+(166+i*104)+'px;width:640px;height:90px'}})});
+cau('m29','Luyện tập 5','q10',0,function(){bg.style.backgroundImage='linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)),url("'+IMG('ruong')+'")';
+  el('<span style="background:rgba(255,255,255,.92);border-radius:20px;padding:6px 26px">Nước mặn tràn vào ruộng lúa. Mỗi ý sau đúng hay sai?</span>','','hoi');
+  dungSai('q10',['Nồng độ chất tan trong đất có thể cao hơn trong tế bào rễ.','Rễ lúa hút nước dễ hơn trước.','Cây thiếu nước, có thể chết.','Rửa mặn cho đất giúp rễ hút được nước trở lại.'],[true,false,true,true],'Đất trở nên ưu trương so với rễ nên rễ khó hút nước. Rửa mặn làm giảm nồng độ muối trong đất.',180)});
+
+add('m30','Kết quả','nen',function(){save(true);LAM=null;
+  var sai=Object.keys(CAU).filter(function(q){return !ST.pt[q]}).map(function(q){return CAU[q]}),lam=Object.keys(ST.pt).length+Object.keys(ST.bad).length;
+  co(4,70,440);
+  el('<span style="font-size:28px;font-weight:800">Đúng ngay lần đầu</span><b style="font-size:96px;line-height:1.05;color:var(--c)">'+pts()+'/'+MAX+'</b><span style="font-size:24px;font-weight:700">'+(lam<MAX?'Em còn '+(MAX-lam)+' câu chưa làm':'Em đã làm đủ 10 câu')+'</span>','left:360px;top:104px;width:350px;height:230px','card');
+  var d=el('','left:360px;top:352px;width:350px;padding:12px 18px;font-size:21px;font-weight:700;line-height:1.5','bang');d.innerHTML=PHAN.map(function(t,i){return '<div><b style="color:'+(ST.done[i+1]?'#2a9355':'#9db0ba')+'">'+(ST.done[i+1]?'✓':'○')+'</b> Phần '+(i+1)+': '+t+'</div>'}).join('');
+  var v=el('<b style="font-size:28px;color:var(--c2)">Việc về nhà</b><div style="width:440px;height:236px;border-radius:18px;margin:6px 0 8px;background:center/cover url(\''+IMG('dua')+'\')"></div><div style="font-size:23px;font-weight:700;line-height:1.35">Ngâm vài lát dưa chuột vào nước muối đặc, vài lát vào nước lọc. Sau 30 phút, so sánh độ cứng và giải thích.</div>','left:740px;top:104px;width:480px;height:418px;padding:10px 20px','bang an');
+  btn('Xem lại bài giảng','position:absolute;left:740px;top:534px;height:64px;padding:0 26px;font-size:25px','tool',function(){go('m3')});
+  if(sai.length)btn(lam<MAX?'Làm câu còn lại':'Làm lại câu sai','position:absolute;left:1000px;top:534px;height:64px;padding:0 26px;font-size:25px;background:#ffb400','tool',function(){LAM=sai.slice();go(LAM[0])});
+  if(!CAU.da){SFX.yay();confetti(90)}
+  giang('m30',[null,function(){hien(v)}]).catch(function(){});next(false);BC.cuoi()},{n:0});
+ORDER.sort(function(a,b){return a.slice(1)-b.slice(1)});
+[['m6',1],['m11',2],['m16',3],['m20',4],['m23',5]].forEach(function(q){SCR[q[0]].xong=xongPhan(q[1])});
+var go_=go;go=function(id){if(id!=='m30'&&LAM&&LAM.indexOf(id)<0)LAM=null;go_(id)};
+
+/* ================= HỘP THƯ ĐI (gửi khi nộp, 16/11/2026): giữ kết quả trên máy đến khi file báo cáo trả lời đã nhận ================= */
+const HOP_THU=(function(){
+  const K='hopthu_ketqua_v1', HAN=90*864e5; let mem={}; const dang={}, lan={}, nhacDo={};
+  function doc(){ try{ const v=localStorage.getItem(K); return v?JSON.parse(v):{}; }catch(e){ return mem; } }
+  function ghi(o){ mem=o; try{ localStorage.setItem(K,JSON.stringify(o)); }catch(e){} }
+  function tt(id,k){ const el=document.getElementById('guiTT'); if(!el||el.dataset.id!==id) return;
+    el.className='gui-tt '+k;
+    el.textContent={dang:'⏳ Đang gửi kết quả…',cham:'⏳ Mạng chậm hoặc nhiều bạn đang cùng nộp – máy vẫn tự gửi lại kết quả, không cần làm lại bài.',xong:'✓ Đã gửi kết quả.'}[k]; }
+  function them(u,id,b){ const o=doc(); o[id]={u,b,t:Date.now()}; ghi(o); tt(id,'dang'); gui(id); }
+  function gui(id){ const it=doc()[id]; if(!it||dang[id]) return; dang[id]=1;
+    const ac=window.AbortController?new AbortController():null, hen=ac?setTimeout(()=>ac.abort(),90000):0;   /* treo quá 90 giây: bỏ, gửi lại */
+    fetch(it.u,{method:'POST',body:it.b,keepalive:it.b.length<60000,signal:ac?ac.signal:undefined})
+      .then(r=>r.json()).then(j=>{ clearTimeout(hen); dang[id]=0;
+        if(j&&j.ok){ const o=doc(); delete o[id]; ghi(o); lan[id]=0; tt(id,'xong'); if(j.queued) nhac(it.u); }
+        else lai(id); })
+      .catch(()=>{ clearTimeout(hen); dang[id]=0; lai(id); }); }
+  function lai(id){ const n=(lan[id]||0)+1; lan[id]=n; if(n>=2) tt(id,'cham');
+    setTimeout(()=>gui(id), Math.min(120000,5000*Math.pow(2,n-1))*(0.7+Math.random()*0.6)); }
+  function nhac(u,k){ k=k||0; if(nhacDo[u]&&!k) return; nhacDo[u]=1;   /* nhắc file ghi hàng đợi; còn bài chờ / đang bận thì nhắc tiếp (tối đa 15 lần) */
+    const tiep=()=>{ if(k<15) nhac(u,k+1); else nhacDo[u]=0; };
+    setTimeout(()=>{ fetch(u,{method:'POST',body:JSON.stringify({nhacHangDoi:1})}).then(r=>r.json())
+      .then(j=>{ if(j&&(j.ban||j.con>0)) tiep(); else nhacDo[u]=0; }).catch(tiep); }, (k?30000:60000)+Math.random()*60000); }
+  function guiHet(){ const o=doc(), now=Date.now(); let doi=false;
+    Object.keys(o).forEach(id=>{ if(!o[id]||!o[id].u||now-(o[id].t||now)>HAN){ delete o[id]; doi=true; } }); if(doi) ghi(o);
+    Object.keys(o).forEach(gui); }
+  function vang(){ const o=doc(); Object.keys(o).forEach(id=>{ try{ if(navigator.sendBeacon) navigator.sendBeacon(o[id].u,new Blob([o[id].b],{type:'text/plain;charset=utf-8'})); }catch(e){} }); }
+  addEventListener('online',guiHet);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') guiHet(); else vang(); });
+  addEventListener('pagehide',vang);
+  addEventListener('load',()=>setTimeout(guiHet,1500));
+  return {them,guiHet,doc};
+})();
+
+/* ================= BÁO CÁO HỌC SINH: tên, lớp, tiến độ, kết quả từng câu -> file báo cáo của cô ================= */
+var BC=(function(){
+  var C=window.BAOCAO||{},R=null,roi='',NQ=10,hd=Date.now(),thu=/[?&]xem=1/.test(location.search);
+  var MUC={'Nhận biết':[1,4,6],'Thông hiểu':[2,3,5,7,8],'Vận dụng':[9,10]};
+  var ch=function(x){return String(x||'').toLowerCase().normalize('NFC').replace(/\s+/g,' ').trim()},gon=function(x){return String(x||'').normalize('NFC').replace(/\s+/g,' ').trim()};
+  function K(t,l){return 'bg_'+C.ma+'|'+ch(t)+'|'+ch(l)}
+  function doc(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+  function luu(){if(!R)return;R.st={done:ST.done,pt:ST.pt,bad:ST.bad,end:ST.end,best:ST.best};if(cur!=='m1')R.cur=cur;try{localStorage.setItem(K(R.ten,R.lop),JSON.stringify(R))}catch(e){}}
+  function bat(){return !!C.ma&&!thu&&!LMS.co()}
+  function moi(t,l){return{ten:t,lop:l,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t0:Date.now(),giay:0,kq:{},hoc:{},nop:0}}
+  function ngay(t){var d=new Date(t),p=function(n){return(n<10?'0':'')+n};return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
+  function dung(){var a=[],i,k=R.kq;for(i=1;i<=NQ;i++)a.push(k['q'+i]||'–');var n1=a.filter(function(x){return x==='Đ'}).length,n2=a.filter(function(x){return x==='Đ2'}).length,p={},d=n1+n2/2;
+    Object.keys(MUC).forEach(function(m){p[m]=MUC[m].filter(function(i){return a[i-1]==='Đ'||a[i-1]==='Đ2'}).length+'/'+MUC[m].length});
+    return{lessonId:C.ma,lesson:C.ten,name:R.ten,cls:R.lop,start:ngay(R.t0),submitted:ngay(Date.now()),seconds:R.giay,duration:Math.floor(R.giay/60)+' phút '+R.giay%60+' giây',attemptId:R.id,status:R.nop?'Đã nộp':'Đang làm',
+      answered:Object.keys(k).length,variants:'Học xong '+Object.keys(R.hoc).length+'/'+(ORDER.length-1)+' màn',score10:d*10/NQ,points:d,maxPoints:NQ,correct:n1+n2,firstTry:n1,total:NQ,parts:p,answers:a}}
+  function khoa(){return JSON.stringify([R.kq,Object.keys(R.hoc).length,R.nop])}
+  function gui(){if(!R||!C.url)return;var k=khoa();if(k===roi)return;roi=k;HOP_THU.them(C.url,R.id,JSON.stringify(dung()))}
+  /* rời trang giữa chừng: gửi 1 lượt "Đang làm" nếu có tiến độ mới */
+  function roiTrang(){if(!R)return;luu();if(!C.url||R.nop||!Object.keys(R.hoc).length)return;var k=khoa();if(k===roi)return;roi=k;var b=JSON.stringify(dung()),ok=false;
+    try{ok=!!(navigator.sendBeacon&&navigator.sendBeacon(C.url,new Blob([b],{type:'text/plain;charset=utf-8'})))}catch(e){}if(!ok)fetch(C.url,{method:'POST',mode:'no-cors',body:b,keepalive:true}).catch(function(){})}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')roiTrang()});addEventListener('pagehide',roiTrang);
+  ['pointerdown','keydown'].forEach(function(e){addEventListener(e,function(){hd=Date.now()},true)});
+  setInterval(function(){if(R&&!R.nop&&document.visibilityState==='visible'&&Date.now()-hd<3e5){R.giay++;if(R.giay%15===0)luu()}},1000);   /* chỉ tính lúc đang mở bài; bỏ máy quá 5 phút thì ngừng tính */
+  function nap(r){R=r;var s=r.st||{};ST.done=s.done||{};ST.pt=s.pt||{};ST.bad=s.bad||{};ST.end=s.end||0;ST.best=s.best||0;ST.resume=r.cur&&r.cur!=='m30'?r.cur:null;roi=r.nop?khoa():'';$('#star span').textContent=pts()+'/'+MAX;luu()}
+  function cong(vao){
+    var g=document.createElement('div');g.id='cong';g.innerHTML='<form><h2>Em là ai?</h2><p>Cô xem kết quả học theo tên và lớp của em.</p><label>Họ và tên<input name="ten" maxlength="60" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn An"></label><label>Lớp<input name="lop" maxlength="12" autocomplete="off" placeholder="Ví dụ: 10A1"></label><div class="bao" role="alert"></div><button>Vào học</button><button type="button" class="phu">Quay lại</button></form>';
+    document.body.appendChild(g);var f=g.firstChild,b=$('.bao',g);try{var c=JSON.parse(sessionStorage.getItem('bg_em')||'null');if(c){f.ten.value=c[0];f.lop.value=c[1]}}catch(e){}
+    $('.phu',g).onclick=function(){g.remove()};
+    f.onsubmit=function(e){e.preventDefault();var t=gon(f.ten.value),l=gon(f.lop.value).toUpperCase();if(t.length<2||!/\p{L}/u.test(t)){b.textContent='Em nhập họ và tên nhé.';f.ten.focus();return}if(!l){b.textContent='Em nhập lớp nhé.';f.lop.focus();return}
+      try{sessionStorage.setItem('bg_em',JSON.stringify([t,l]))}catch(x){}var r=doc(K(t,l));ac();
+      if(r&&r.nop){f.innerHTML='<h2>Em đã nộp bài này</h2><p></p><button type="button">Xem lại bài</button><button type="button" class="phu">Học lại từ đầu</button>';$('p',f).textContent=r.ten+', lớp '+r.lop;var q=f.querySelectorAll('button');
+        q[0].onclick=function(){g.remove();nap(r);ST.resume='m3';vao()};q[1].onclick=function(){g.remove();nap(moi(t,l));vao()};return}
+      g.remove();nap(r||moi(t,l));vao()};
+    setTimeout(function(){f.ten.focus()},50)}
+  return{bat:bat,cong:cong,luu:luu,gui:gui,
+    cau:function(q,k){if(R&&!R.kq[q]){R.kq[q]=k;luu()}},
+    hoc:function(id){if(R&&id!=='m1'&&!R.hoc[id]){R.hoc[id]=1;luu()}},
+    cuoi:function(){if(!R)return;BC.hoc('m30');var n=NQ-Object.keys(R.kq).length,e=el(n?'Kết quả chưa nộp: em còn '+n+' câu chưa làm.':'✓ Em đã nộp bài.','left:360px;top:566px;width:360px;font-size:19px;font-weight:700;line-height:1.3;text-align:center','gui-tt');
+      if(!n){e.id='guiTT';e.dataset.id=R.id;R.nop=1;luu()}gui()}}
+})();
+(function(){var s=save,n=next,r=right;save=function(d){s(d);BC.luu()};next=function(on,f){n(on,f);if(on)BC.hoc(cur)};right=function(q){BC.cau(q,ST.bad[q]?'Đ2':'Đ');r(q)}})();
+
+/* ================= KHỞI ĐỘNG ================= */
+$('#bMenu').innerHTML=I.menu;$('#bMap').innerHTML=I.map;$('#bSay').innerHTML=I.say;$('#bPrev').innerHTML=I.prev;$('#bNext').innerHTML='Tiếp '+I.next;$('#star').innerHTML=I.star+'<span>0/'+MAX+'</span>';
+$('#bNext').onclick=function(){if(!$('#bNext').classList.contains('on'))return;SFX.tap();if(SCR[cur].xong)SCR[cur].xong();go(after(cur))};
+$('#bPrev').onclick=function(){var i=ORDER.indexOf(cur);go(ORDER[Math.max(0,i-1)])};
+$('#bMap').onclick=function(){go('m3')};$('#bSay').onclick=function(){SFX.tap();if(SAY)SAY();else go(cur)};
+$('#bCap').classList.add('on');$('#bCap').setAttribute('aria-pressed',true);$('#bCap').onclick=function(){capOn=!capOn;this.classList.toggle('on',capOn);this.setAttribute('aria-pressed',capOn);capEl.classList.toggle('on',capOn&&!!capEl.textContent&&!!curIv)};
+$('#bMenu').onclick=function(){stopA();var m=$('#menu');m.innerHTML='<div class="box"><h2>Các phần của bài <button class="hud" style="position:static" id="mx" aria-label="Đóng">✕</button></h2><div class="g">'+ORDER.map(function(id,i){var q=SCR[id].q,d=q&&ST.pt[q]?' ✓':'';return '<button data-i="'+id+'" style="border-left-color:'+(SCR[id].n==null?'#155E75':MAU[SCR[id].n][0])+'" class="'+(id===cur?'now':'')+'">'+(i+1)+'. '+SCR[id].t+d+'</button>'}).join('')+'</div></div>';m.classList.add('on');
+  m.onclick=function(e){var b=e.target.closest('[data-i]');if(b){m.classList.remove('on');go(b.dataset.i)}else if(e.target===m||e.target.closest('#mx'))m.classList.remove('on')}};
+var sus=LMS.init();if(sus)try{var o=JSON.parse(sus);(o.d||'').split('').forEach(function(k){ST.done[k]=1});(o.p||'').split(',').forEach(function(k){if(k)ST.pt[k]=1});(o.b||'').split(',').forEach(function(k){if(k)ST.bad[k]=1});ST.end=o.e||0;ST.best=o.m||0;if(o.s&&o.s!=='m30'&&o.s!=='m1')ST.resume=o.s;$('#star span').textContent=pts()+'/'+MAX}catch(e){}
+addEventListener('pagehide',LMS.quit);addEventListener('beforeunload',LMS.quit);
+Object.keys(SCR).forEach(function(k){var i=new Image();i.src=IMG(SCR[k].bg)});(BAI.anh||[]).forEach(function(n){(new Image()).src=IMG(n)});
+go(ORDER[0]);
+</script></body></html>
